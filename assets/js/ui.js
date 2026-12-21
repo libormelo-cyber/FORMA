@@ -16,7 +16,7 @@
         io.unobserve(en.target);
       });
     }, { rootMargin: '0px 0px -40px 0px' });
-    var sel = '.sec-head, .type, .section .pcard, .brands a, .about > div, .download, .news, .cta-in, .ccard, .contact-grid > *, .usp-item';
+    var sel = '.sec-head, .type, .section .pcard, .stats-strip .wrap > div, .how li, .about > div, .download, .news, .cta-in, .ccard, .contact-grid > *, .usp-item';
     document.querySelectorAll(sel).forEach(function (el) {
       if (el.getBoundingClientRect().top < window.innerHeight) return; // co je vidět hned, neschováváme
       var i = Array.prototype.indexOf.call(el.parentNode.children, el);

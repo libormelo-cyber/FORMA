@@ -56,6 +56,7 @@
 <div class="wrap foot-bottom small"><?= e(setting('register')) ?><br>© <?= date('Y') ?> <?= e(setting('company_name')) ?> · <a class="admin-link" href="<?= e(url('admin/')) ?>" rel="nofollow">Správa</a></div>
 </footer>
 <script src="<?= e(asset('js/ui.js')) ?>" defer></script>
+<script src="<?= e(asset('js/motion.js')) ?>" defer></script>
 <script src="<?= e(asset('js/site.js')) ?>" defer></script>
 <?php if (!empty($explorer)): ?><script src="<?= e(asset('js/catalog.js')) ?>" defer></script><?php endif; ?>
 </body>

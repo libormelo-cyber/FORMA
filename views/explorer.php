@@ -50,38 +50,63 @@ $count = function (string $k, string $v) use ($items): int {
 };
 $shown = count(array_filter($items, fn($p) => $p['visible']));
 ?>
-<div class="wrap page explorer" data-kategorie="<?= e($pre['kategorie']) ?>">
-  <div class="ex-head">
-    <div><h1><?= e($heading) ?></h1><?php if ($intro !== ''): ?><p class="muted"><?= e($intro) ?></p><?php endif; ?></div>
+<div class="explorer" data-kategorie="<?= e($pre['kategorie']) ?>">
+  <section class="ex-hero"><div class="wrap">
+    <h1><?= e($heading) ?></h1>
+    <?php if ($intro !== ''): ?><p class="ex-intro"><?= e($intro) ?></p><?php endif; ?>
     <form class="ex-search" action="<?= e(url('katalog')) ?>" method="get" role="search">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg>
       <input type="search" name="q" value="<?= e($pre['q']) ?>" placeholder="Hledejte název nebo kód, např. jumbo 280" aria-label="Hledat v katalogu" autocomplete="off">
     </form>
+  </div></section>
+
+  <div class="wrap">
+    <div class="ex-types" role="group" aria-label="Druh výrobku">
+      <button type="button" class="ex-type" data-type="" aria-pressed="<?= $pre['typ'] === '' ? 'true' : 'false' ?>">
+        <span class="ex-all" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Vše</b><small><?= count($items) ?></small>
+      </button>
+      <?php foreach ($groups as $k => [$label, $in]): $ico = $types[$k][1] ?? ''; ?>
+      <button type="button" class="ex-type" data-type="<?= e($k) ?>" aria-pressed="<?= $pre['typ'] === $k ? 'true' : 'false' ?>">
+        <?php if ($ico): ?><img src="<?= e(asset('img/brand/ico-' . $ico . '.png')) ?>" alt="" width="177" height="178"><?php endif; ?><b><?= e($label) ?></b><small><?= count($in) ?></small>
+      </button>
+      <?php endforeach; ?>
+    </div>
   </div>
 
-  <div class="ex-layout">
-    <aside class="filters-panel" id="filtry" aria-label="Filtry">
+  <div class="ex-tools"><div class="wrap ex-bar">
+    <button type="button" class="ex-filter-btn" aria-controls="filtry">Filtry</button>
+    <div class="filters-panel" id="filtry" aria-label="Filtry">
       <div class="fp-head"><strong>Filtry</strong><button type="button" class="fp-close">Zavřít</button></div>
       <?php foreach ($facets as $key => [$title_, $options]): ?>
-      <fieldset class="facet facet-<?= e($key) ?>">
-        <legend><?= e($title_) ?></legend>
+      <details class="facet facet-<?= e($key) ?>">
+        <summary><?= e($title_) ?><i></i></summary>
+        <div class="facet-pop">
         <?php foreach ($options as $v => $label): $v = (string) $v; $c = $count($key, $v); if (!$c) { continue; } ?>
-        <label><input type="checkbox" data-facet="<?= e($key) ?>" value="<?= e($v) ?>"<?= $pre[$key] === $v ? ' checked' : '' ?>><span><?= e($label) ?></span><em><?= $c ?></em></label>
+          <label><input type="checkbox" data-facet="<?= e($key) ?>" value="<?= e($v) ?>"<?= $pre[$key] === $v ? ' checked' : '' ?>><span><?= e($label) ?></span><em><?= $c ?></em></label>
         <?php endforeach; ?>
-      </fieldset>
+        </div>
+      </details>
       <?php endforeach; ?>
       <button type="button" class="btn fp-apply">Zobrazit <span class="n"><?= $shown ?></span></button>
-    </aside>
+    </div>
+    <p class="ex-count" aria-live="polite"><strong class="n"><?= $shown ?></strong> <span class="w">produktů</span></p>
+    <label class="ex-sort"><span class="sr">Řazení</span>
+      <select>
+        <option value="">Doporučené pořadí</option>
+        <option value="name">Podle názvu</option>
+        <option value="size">Největší návin</option>
+        <option value="ply">Nejvíce vrstev</option>
+      </select>
+    </label>
+    <div class="view-switch" role="group" aria-label="Zobrazení">
+      <button type="button" data-view="grid" aria-pressed="true">Karty</button>
+      <button type="button" data-view="list" aria-pressed="false">Řádky</button>
+    </div>
+  </div></div>
 
+  <div class="wrap page">
     <div class="ex-main">
-      <div class="ex-bar">
-        <button type="button" class="ex-filter-btn" aria-controls="filtry">Filtry</button>
-        <p class="ex-count" aria-live="polite"><strong class="n"><?= $shown ?></strong> <span class="w">produktů</span></p>
-        <div class="active-filters"></div>
-        <div class="view-switch" role="group" aria-label="Zobrazení">
-          <button type="button" data-view="grid" aria-pressed="true">Karty</button>
-          <button type="button" data-view="list" aria-pressed="false">Řádky</button>
-        </div>
-      </div>
+      <div class="active-filters"></div>
 
       <div class="ex-results">
       <?php foreach ($groups as $k => [$label, $in]): ?>

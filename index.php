@@ -81,7 +81,37 @@ $seg0 = $parts[0] ?? '';
 
 // ---------------- Úvod ----------------
 if ($path === '') {
+    $counts = [];
+    $byType = [];
+    foreach (product_types() as $key => [$label, , $slugs]) {
+        $list = products_of_type($slugs);
+        $counts[$key] = count($list);
+        // do výlohy dva různé kousky z každého druhu (první a prostřední)
+        $withImg = array_values(array_filter($list, fn($p) => !empty($p['image'])));
+        foreach (array_unique([0, intdiv(count($withImg), 2)]) as $i) {
+            if (isset($withImg[$i])) {
+                $byType[$key][] = $withImg[$i] + ['type_label' => $label];
+            }
+        }
+    }
+    $showcase = [];
+    foreach ([0, 1] as $round) {
+        foreach ($byType as $picked) {
+            if (isset($picked[$round])) {
+                $showcase[] = $picked[$round];
+            }
+        }
+    }
+    $suggest = [];
+    foreach (product_types() as [, , $slugs]) {
+        foreach (products_of_type($slugs) as $p) {
+            $suggest[] = ['n' => $p['name'], 'c' => (string) $p['code'], 'u' => url('produkt/' . $p['slug']), 'i' => img_url($p['image'])];
+        }
+    }
     render('home', [
+        'suggest' => $suggest,
+        'showcase' => $showcase,
+        'counts' => $counts,
         'title' => setting('company_name') . ' – ' . setting('company_tagline'),
         'series' => all_series(),
         'types' => product_types(),
