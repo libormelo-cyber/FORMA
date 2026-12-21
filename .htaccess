@@ -1,0 +1,21 @@
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# Citlivé složky a soubory nejsou dostupné z webu
+RewriteRule ^(inc|views|data|sql|tools)(/|$) - [F,L]
+RewriteRule ^config(\.example)?\.php$ - [F,L]
+RewriteRule ^PRISTUPY - [F,L]
+# vše ostatní, co není soubor, jde do front controlleru
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^admin(/.*)?$ admin/index.php [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+</IfModule>
