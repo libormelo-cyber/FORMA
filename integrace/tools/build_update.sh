@@ -12,18 +12,20 @@ for p in core.php privacy.php aktualizace.php zruseni-treninku htaccess-mapa; do
   f="$HERE/patches/$p"; [ -f "$f" ] || f="$HERE/patches/$p.patch"
   (cd "$W" && patch -p1 --no-backup-if-mismatch -s < "$f")
 done
-# správce: přepínač „Klient“ nesmí selhat, když je adresa testovacího účtu obsazená (použije se jiná)
+# správce: přepínač „Klient“. Cizí účet se pozná podle hesla (testovací klient žádné nemá), ne podle souhlasů –
+# ty může správce v pohledu klienta sám potvrdit a přepínač by pak přestal fungovat.
 python3 - "$W" <<'PY'
 import sys, pathlib
 f = pathlib.Path(sys.argv[1]) / 'api/routes/admin.php'
 s = f.read_text(encoding='utf-8')
 old = """    if ($c && one('SELECT 1 FROM consents WHERE user_id = ?', [$c['id']]))
         fail(409,"""
-new = """    if ($c && one('SELECT 1 FROM consents WHERE user_id = ?', [$c['id']])) {
+new = """    $foreign = fn ($row) => $row && one("SELECT 1 FROM users WHERE id = ? AND password_hash <> ''", [$row['id']]);
+    if ($foreign($c)) {
         $email = 'test-' . $a['id'] . '-t@klient.forma';
         $c = one('SELECT id FROM users WHERE email = ?', [$email]);
     }
-    if ($c && one('SELECT 1 FROM consents WHERE user_id = ?', [$c['id']]))
+    if ($foreign($c))
         fail(409,"""
 assert s.count(old) == 1, 'admin.php se změnil'
 f.write_text(s.replace(old, new), encoding='utf-8')
