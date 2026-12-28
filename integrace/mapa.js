@@ -83,12 +83,17 @@
     var st = $('impst'); if (!st) { setSheet('<h2>Načítám místa</h2><div id="impst"></div>'); st = $('impst'); }
     var b = $('doimport'); if (b) b.disabled = true;
     st.innerHTML = '<div class="prog"><div id="pb"></div></div><p class="sub" id="pt">Začínám…</p>';
-    var total = 30, step = 0;
+    var total = 30, step = 0, sums = {};
     (function next() {
       $('pt').textContent = 'Načítám… (' + (step + 1) + ' z ' + total + ')';
       api('POST', '/admin/places/import', { step: step }).then(function (r) {
         total = r.total; step = r.step + 1; $('pb').style.width = Math.round(step / total * 100) + '%'; $('pt').textContent = r.label + ': ' + r.saved + ' míst (' + step + ' z ' + total + ')';
-        if (r.done) { cfg.total = r.places; say('Hotovo, v mapě je ' + r.places + ' míst.'); home(); query(); } else next();
+        sums[r.label] = (sums[r.label] || 0) + r.saved;
+        if (r.done) {
+          cfg.total = r.places; query();
+          setSheet('<h2>Hotovo, v mapě je ' + r.places + ' míst</h2><p class="sub">Z OpenStreetMap se načetlo:</p><dl class="kv">' + Object.keys(sums).map(function (k) { return '<dt>' + esc(k) + '</dt><dd>' + sums[k] + '</dd>'; }).join('') + '</dl><p class="sub">Co v OpenStreetMap chybí, můžou doplnit uživatelé tlačítkem „Přidat místo“.</p><div class="acts"><button class="main" id="close">Zpět na mapu</button></div>');
+          $('close').onclick = home;
+        } else next();
       }, function (e) { $('pt').textContent = e.message; $('pt').style.color = '#b3261e'; st.insertAdjacentHTML('beforeend', '<div class="acts"><button class="main" id="retry">Zkusit znovu od tohoto kroku</button></div>'); $('retry').onclick = function () { $('retry').remove(); $('pt').style.color = ''; next(); }; });
     })();
   }

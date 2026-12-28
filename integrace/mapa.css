@@ -1,5 +1,5 @@
 /* Mapa míst: celoobrazovková mapa s plovoucími prvky a spodním panelem */
-html { background: #f5f2ec; }
+html { background: #fff; }
 html, body { height: 100%; margin: 0; font-family: "FORMA Text", system-ui, sans-serif; color: var(--text, #1b1612); overflow: hidden; background: var(--bg, #f5f2ec); }
 #app { position: fixed; top: 0; left: 0; right: 0; bottom: 0; }
 #map { position: absolute; inset: 0; z-index: 1; background: #e9e5dd; }
@@ -19,6 +19,7 @@ html, body { height: 100%; margin: 0; font-family: "FORMA Text", system-ui, sans
 .sheet { position: fixed; z-index: 600; left: 0; right: 0; bottom: 0; background: var(--surface, #fff); color: var(--text, #1b1612); border-radius: 22px 22px 0 0; box-shadow: 0 -4px 24px rgba(30,18,8,.2); padding: 8px 16px calc(env(safe-area-inset-bottom) + 14px); max-height: 62vh; overflow: auto; transition: transform .2s; touch-action: pan-y; overscroll-behavior: contain; }
 .sheet.min { transform: translateY(calc(100% - 64px)); overflow: hidden; }
 .gh { padding: 8px 0 12px; margin: -8px 0 0; cursor: grab; touch-action: none; }
+#fill { position: fixed; z-index: 599; left: 0; right: 0; bottom: -240px; height: 240px; background: #fff; }
 .grab { width: 48px; height: 5px; border-radius: 3px; background: rgba(0,0,0,.25); margin: 0 auto; }
 .sheet h2 { margin: 0 0 4px; font-size: 20px; }
 .sheet .sub { color: var(--muted, #6d635b); font-size: 14px; margin: 0 0 10px; }
