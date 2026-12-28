@@ -1,0 +1,62 @@
+/* FORMA – společné styly doplňkových stránek (Propojení, Výsledky, Mapa). Barvy bere z theme.css, takže funguje v tmavém i světlém režimu. */
+body { margin: 0; background: var(--bg, #07080a); color: var(--text, #f5f7f8); font-family: "FORMA Text", system-ui, sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 20px 16px calc(40px + env(safe-area-inset-bottom)); }
+h1 { font-size: 24px; margin: 8px 0 4px; }
+.lead { color: var(--muted, #98a2ae); margin: 0 0 18px; line-height: 1.45; }
+.hint { color: var(--muted, #98a2ae); font-size: 13px; margin: 0 0 10px; line-height: 1.4; }
+.card { background: var(--surface, #121519); border: 1px solid var(--line, rgba(255,255,255,.08)); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+.card h2 { font-size: 17px; margin: 0 0 6px; display: flex; gap: 8px; align-items: center; }
+.card p { margin: 6px 0; line-height: 1.45; color: var(--muted, #98a2ae); font-size: 14px; }
+.tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--surface-3, #252a32); color: var(--muted, #98a2ae); font-weight: 600; }
+.tag.ok { background: var(--accent-soft, rgba(200,255,46,.13)); color: var(--accent, #c8ff2e); }
+.tag.err { color: var(--danger, #ff6b4a); }
+button, a.btn { display: inline-block; min-height: 44px; padding: 0 18px; border-radius: 14px; border: 0; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; line-height: 44px; box-sizing: border-box; }
+.primary { background: var(--accent, #c8ff2e); color: var(--accent-ink, #07110a); }
+.ghost { background: var(--surface-3, #252a32); color: var(--text, #f5f7f8); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+a { color: var(--accent, #c8ff2e); }
+.back { display: inline-block; margin-bottom: 8px; font-size: 14px; }
+.hidden { display: none; }
+ol, ul.steps { color: var(--muted, #98a2ae); font-size: 14px; line-height: 1.6; padding-left: 20px; margin: 6px 0; }
+ol b, ul.steps b { color: var(--text, #f5f7f8); }
+details { margin-top: 8px; }
+details { border-top: 1px solid var(--line, rgba(255,255,255,.08)); padding-top: 4px; }
+summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: '▾'; margin-left: auto; color: var(--muted, #98a2ae); }
+details[open] > summary::after { content: '▴'; }
+
+/* výsledky */
+.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+.tile { background: var(--surface, #121519); border: 1px solid var(--line, rgba(255,255,255,.08)); border-radius: 16px; padding: 14px; }
+.tile b { display: block; font-size: 26px; font-family: "FORMA Num", inherit; line-height: 1.1; }
+.tile span { color: var(--muted, #98a2ae); font-size: 13px; }
+.tile small { display: block; margin-top: 4px; font-size: 12px; }
+.up { color: var(--accent, #c8ff2e); } .down { color: var(--warn, #ffc046); }
+.tipline { margin: 4px 0; font-size: 15px; color: var(--text, #f5f7f8) !important; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart text { fill: var(--muted, #98a2ae); font-size: 10px; }
+.chart .bar { fill: var(--accent, #c8ff2e); } .chart .bar.zero { fill: var(--surface-3, #252a32); } .chart .bar.now { opacity: .55; }
+.rec-group { margin: 12px 0 4px; font-weight: 700; }
+.rec { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line, rgba(255,255,255,.08)); }
+.rec .medal { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft, rgba(200,255,46,.13)); font-size: 17px; flex: none; }
+.rec .name { font-size: 13px; color: var(--muted, #98a2ae); }
+.rec .val { font-size: 19px; font-weight: 800; font-family: "FORMA Num", inherit; }
+.rec .when { font-size: 12px; color: var(--dim, #6c7682); }
+.rec.new .medal { background: var(--accent, #c8ff2e); }
+.newtag { font-size: 10px; background: var(--accent, #c8ff2e); color: var(--accent-ink, #07110a); border-radius: 99px; padding: 1px 7px; margin-left: 6px; vertical-align: middle; }
+.sp { display: grid; grid-template-columns: 90px 1fr auto; gap: 10px; align-items: center; margin: 8px 0; font-size: 14px; }
+.sp .track { height: 10px; border-radius: 99px; background: var(--surface-3, #252a32); overflow: hidden; }
+.sp .fill { height: 100%; background: var(--accent, #c8ff2e); border-radius: 99px; }
+.sp small { color: var(--muted, #98a2ae); }
+
+/* mapa */
+#map { height: 56vh; min-height: 320px; border-radius: 18px; border: 1px solid var(--line, rgba(255,255,255,.08)); margin-bottom: 12px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+.chip { min-height: 38px; line-height: 38px; padding: 0 14px; border-radius: 99px; background: var(--surface-3, #252a32); color: var(--text, #f5f7f8); border: 1px solid transparent; font-weight: 600; font-size: 14px; }
+.chip.on { background: var(--accent-soft, rgba(200,255,46,.13)); color: var(--accent, #c8ff2e); border-color: var(--accent, #c8ff2e); }
+.place { padding: 12px 0; border-top: 1px solid var(--line, rgba(255,255,255,.08)); }
+.place b { display: block; } .place small { color: var(--muted, #98a2ae); }
+input, select, textarea { font: inherit; background: var(--surface-2, #1a1e24); color: var(--text, #f5f7f8); border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: 12px; padding: 10px 12px; width: 100%; box-sizing: border-box; min-height: 44px; }
+label { display: block; font-size: 13px; color: var(--muted, #98a2ae); margin: 10px 0 4px; }
+#msg { min-height: 20px; margin: 10px 0; font-size: 14px; }

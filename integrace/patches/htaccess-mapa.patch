@@ -1,0 +1,11 @@
+--- a/.htaccess	2026-12-28 12:24:30.000000000 +0000
++++ b/.htaccess	2026-12-28 12:40:40.306724271 +0000
+@@ -21,7 +21,7 @@
+   Header always set X-Frame-Options "SAMEORIGIN"
+   Header always set Referrer-Policy "strict-origin-when-cross-origin"
+   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(self), payment=()"
+-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
++  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.mapy.cz; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+ 
+   # Cache: soubory sestavení mají v názvu otisk, mohou se držet napořád
+   <FilesMatch "\.(js|css|woff2)$">

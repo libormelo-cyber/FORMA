@@ -1,4 +1,4 @@
-# Propojení se Stravou – nasazení
+# Integrace FORMA – nasazení (Strava, výsledky, mapa míst, zrušení tréninku)
 
 Hotový backend + stránka „Propojení“. Otestováno lokálně proti kopii kódu 0.38.0 s MariaDB (import, aktualizace, deduplikace, šifrování tokenů, webhook, smazání účtu). **Neotestováno proti skutečné Stravě** – k tomu je potřeba tvoje aplikace u Stravy a skutečný účet (viz Krok 5).
 
@@ -13,7 +13,23 @@ Hotový backend + stránka „Propojení“. Otestováno lokálně proti kopii k
 
 Patche jdou použít příkazem `patch -p1 < patches/xxx.patch` v kořeni webu, nebo ručně (jsou to 2–7 řádků).
 
-## Postup
+## Další části (2. dávka)
+| Soubor | Kam | Co dělá |
+|---|---|---|
+| `api/routes/results.php` | `api/routes/` | `GET /api/results`: souhrny, 12 týdnů, měsíce, osobní rekordy (nejlepší časy), věty pro klienta; `GET /api/trainer/clients/{id}/results` pro trenéra |
+| `vysledky.html`, `vysledky.js` | kořen webu | stránka Moje výsledky (grafy, rekordy, srozumitelné věty) |
+| `api/routes/places.php` | `api/routes/` | mapa míst: seznam, nejlepší v okolí, hodnocení, doplnění cen a kvality vody (schvaluje správce), návrh nového místa |
+| `tools/import_osm.php` | `tools/` (mimo veřejné soubory) | import míst z OpenStreetMap, spouští se z příkazové řádky |
+| `mapa.html`, `mapa.js`, `vendor/leaflet/` | kořen webu | stránka s mapou (Leaflet, podklad Mapy.cz) |
+| `integrace.css` | kořen webu | společné styly stránek |
+| `patches/zruseni-treninku.patch` | `plan.php`, `trainer.php`, `admin.php`, `today.php` | zrušení tréninku s důvodem (ne jen přesun); zrušené se nepočítají do plánu; trenér dostane upozornění |
+| `patches/htaccess-mapa.patch` | `.htaccess` | povolí obrázky map z api.mapy.cz |
+
+**Zrušení tréninku (API):** `PATCH /api/plan/weeks/{id}/sessions/{idx}` s `{"cancel": true, "reason": "ill|injury|time|weather|other"}`; zpět `{"cancel": false}`. Tlačítko v aplikaci zatím chybí (frontend je zkompilovaný), API je připravené.
+
+**Mapa:** v `api/config.php` musí být `mapy_api_key` (klíč z developer.mapy.com omezený na doménu app.melovi.cz). Data se naplní `php tools/import_osm.php` (potřebuje přístup na overpass-api.de; jinak na vlastním počítači `--dump=data.json` a na serveru `--file=data.json`). Data z Google Maps se neukládají (podmínky Google to zakazují), u každého místa je jen odkaz do Map Google.
+
+## Postup (Strava)
 1. **Strava**: https://www.strava.com/settings/api → vytvoř aplikaci. „Authorization Callback Domain“ = `app.melovi.cz`. Zapiš Client ID a Client Secret.
 2. **`api/config.php`** (soubor na serveru, do gitu nepatří) doplň:
    ```php

@@ -45,3 +45,8 @@ Stav: sbíráme, nic se zatím nevydává.
 - V 0.38 už je opraveno z mých dřívějších nálezů: omezení pokusů (rate limit), odhlášení ostatních zařízení po změně hesla, úplné smazání dat (erase_user_data).
 - Světlý režim: `theme.css` už obsahuje motiv „Ranní světlo“ – bod 8 je nutné řešit nad ním, ne od nuly.
 - `aktualizace.php` byl veřejný bez ochrany → patch s tajným klíčem připraven.
+
+## I. 4. dávka (zrušení tréninku, výsledky, návody, mapa)
+Hotovo v `integrace/` (backend + samostatné stránky), viz `integrace/README.md`:
+- zrušení tréninku s důvodem (API + patch), výsledky a osobní rekordy (`vysledky.html`), návody k propojení hodinek (`propojeni.html`), mapa míst (posilovny, atletika, jóga, bazény, koupání, běh/kolo; ceny a kvalita vody od uživatelů po schválení; import z OSM).
+Zbývá a vyžaduje zdrojový kód frontendu (React): tlačítko Zrušit/Přesunout v plánu a přehlednější týdenní trénink, odkazy na nové stránky v menu, generátor plánu s ohledem na zdravotní omezení (je ve frontendu, `planEngine.js`), světlý režim, analýza videa, odznaky (výzvy už v backendu jsou), nativní aplikace.

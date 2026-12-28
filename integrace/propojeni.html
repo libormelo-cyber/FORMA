@@ -8,30 +8,11 @@
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/theme.css">
-  <style>
-    body { margin: 0; background: var(--bg, #07080a); color: var(--text, #f5f7f8); font-family: "FORMA Text", system-ui, sans-serif; }
-    main { max-width: 560px; margin: 0 auto; padding: 20px 16px calc(40px + env(safe-area-inset-bottom)); }
-    h1 { font-size: 24px; margin: 8px 0 4px; }
-    p.lead { color: var(--muted, #98a2ae); margin: 0 0 20px; line-height: 1.45; }
-    .card { background: var(--surface, #121519); border: 1px solid var(--line, rgba(255,255,255,.08)); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
-    .card h2 { font-size: 17px; margin: 0 0 6px; display: flex; gap: 8px; align-items: center; }
-    .card p { margin: 6px 0; line-height: 1.45; color: var(--muted, #98a2ae); font-size: 14px; }
-    .tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--surface-3, #252a32); color: var(--muted, #98a2ae); font-weight: 600; }
-    .tag.ok { background: var(--accent-soft, rgba(200,255,46,.13)); color: var(--accent, #c8ff2e); }
-    .tag.err { color: var(--danger, #ff6b4a); }
-    button, a.btn { display: inline-block; min-height: 44px; padding: 0 18px; border-radius: 14px; border: 0; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; line-height: 44px; box-sizing: border-box; }
-    .primary { background: var(--accent, #c8ff2e); color: var(--accent-ink, #07110a); }
-    .ghost { background: var(--surface-3, #252a32); color: var(--text, #f5f7f8); }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    #msg { min-height: 20px; margin: 10px 0; font-size: 14px; }
-    ol { color: var(--muted, #98a2ae); font-size: 14px; line-height: 1.55; padding-left: 20px; margin: 6px 0; }
-    a { color: var(--accent, #c8ff2e); }
-    .back { display: inline-block; margin-bottom: 8px; font-size: 14px; }
-  </style>
+  <link rel="stylesheet" href="/integrace.css">
 </head>
 <body>
 <main>
-  <a class="back" href="/app/profil">← Zpět do aplikace</a>
+  <a class="back" href="/app">← Zpět do aplikace</a>
   <h1>Propojení</h1>
   <p class="lead">Tréninky z hodinek se do FORMY dostanou samy. Trenér je vidí ve tvém plánu a zhodnocení týdne.</p>
   <div id="msg" role="status"></div>
@@ -40,13 +21,84 @@
     <h2>Strava <span class="tag" id="strava-tag">…</span></h2>
     <p id="strava-info">Načítám…</p>
     <div class="row" id="strava-actions"></div>
-    <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--muted,#98a2ae);font-size:14px">Jak to funguje s Garminem a dalšími hodinkami</summary>
+    <p class="hint" style="margin-top:12px">Nejdřív potřebuješ, aby hodinky ukládaly aktivity do Stravy. Návody jsou níže.</p>
+  </section>
+
+
+  <section class="card" id="navody">
+    <h2>Návody: jak propojit hodinky a aplikace</h2>
+    <p class="hint">Cesta je u všech stejná: <b>hodinky → jejich aplikace → Strava → FORMA</b>. Hodinky nastavíš jednou, pak už nic nedělat. Názvy v menu se můžou mírně lišit podle verze aplikace.</p>
+
+    <details open><summary>1. Strava → FORMA (nahoře na této stránce)</summary>
       <ol>
-        <li>V aplikaci Garmin Connect (Více → Nastavení → Propojené aplikace) propoj Stravu. U Polaru, Suunta a Corosu je to podobně v jejich aplikaci.</li>
-        <li>Tady klikni na „Propojit Stravu“ a povol přístup.</li>
-        <li>Po tréninku hodinky nahrají aktivitu do Garminu, Garmin ji pošle do Stravy a Strava do FORMY. Obvykle to trvá pár minut.</li>
+        <li>Nemáš-li účet, vytvoř si ho zdarma na <b>strava.com</b> nebo v aplikaci Strava.</li>
+        <li>Tady nahoře klepni na <b>Propojit Stravu</b>.</li>
+        <li>Otevře se Strava. Přihlas se a klepni na <b>Authorize / Povolit</b>. Nech zaškrtnuté čtení aktivit.</li>
+        <li>Vrátíš se sem a uvidíš „propojeno“. Posledních 30 dní se načte samo.</li>
       </ol>
-      <p>Přebíráme sport, čas, vzdálenost, průměrný tep a kalorie. Trasu a mapu neukládáme. Propojení můžeš kdykoli zrušit.</p>
+    </details>
+
+    <details><summary>Garmin → Strava</summary>
+      <ol>
+        <li>Otevři aplikaci <b>Garmin Connect</b> v telefonu.</li>
+        <li>Klepni na <b>Více</b> (ikona ⋯ nebo tři čárky) → <b>Nastavení</b> → <b>Propojené aplikace</b>.</li>
+        <li>Vyber <b>Strava</b> → <b>Propojit</b>, přihlas se a povol přístup.</li>
+        <li>Zkus to: dokonči aktivitu na hodinkách, počkej na synchronizaci s telefonem. Za pár minut je ve Stravě a pak ve FORMĚ.</li>
+      </ol>
+    </details>
+
+    <details><summary>Apple Watch / iPhone</summary>
+      <ol>
+        <li>Apple Watch ukládají aktivity do aplikace <b>Zdraví</b>. Strava je umí číst.</li>
+        <li>V aplikaci <b>Strava</b>: <b>Já</b> → ozubené kolečko <b>Nastavení</b> → <b>Aplikace, služby a zařízení</b> → <b>Apple Zdraví</b> a povol přístup.</li>
+        <li>Nebo nainstaluj Stravu na hodinky a spouštěj tréninky přímo v ní.</li>
+        <li>Pak propoj Stravu s FORMOU nahoře. Přímé čtení z Apple Zdraví do FORMY připravujeme.</li>
+      </ol>
+    </details>
+
+    <details><summary>Polar</summary>
+      <ol>
+        <li>Přihlas se na <b>flow.polar.com</b> (případně v aplikaci Polar Flow).</li>
+        <li>Otevři <b>Nastavení</b> → <b>Partnerské služby</b> (Partner services).</li>
+        <li>U <b>Strava</b> klepni na <b>Propojit</b> a povol přístup.</li>
+      </ol>
+    </details>
+
+    <details><summary>Suunto</summary>
+      <ol>
+        <li>V aplikaci <b>Suunto</b> otevři <b>Profil</b> (ikona člověka) → <b>Partnerské služby</b>.</li>
+        <li>Vyber <b>Strava</b> → <b>Připojit</b> a povol přístup.</li>
+      </ol>
+    </details>
+
+    <details><summary>Coros</summary>
+      <ol>
+        <li>V aplikaci <b>COROS</b> otevři <b>Profil</b> → <b>Aplikace třetích stran</b> (Third Party Apps).</li>
+        <li>Vyber <b>Strava</b> a propoj účet.</li>
+      </ol>
+    </details>
+
+    <details><summary>Xiaomi / Amazfit (Zepp)</summary>
+      <ol>
+        <li>V aplikaci <b>Zepp</b> otevři <b>Profil</b> → <b>Přidat účty</b> (nebo Propojené účty).</li>
+        <li>Vyber <b>Strava</b> a povol přístup.</li>
+      </ol>
+    </details>
+
+    <details><summary>Samsung, Wear OS, Fitbit a jiné hodinky</summary>
+      <ol>
+        <li>Otevři aplikaci Strava → <b>Nastavení</b> → <b>Aplikace, služby a zařízení</b>. Najdeš tam seznam toho, co umí posílat aktivity do Stravy (např. Health Connect, Fitbit).</li>
+        <li>Když tvé hodinky v seznamu nejsou, nahraj aktivitu jako soubor: v aplikaci hodinek ji vyexportuj (GPX nebo TCX) a ve FORMĚ nahraj v části Trénink → Import.</li>
+      </ol>
+    </details>
+
+    <details><summary>Co když se aktivita neobjeví?</summary>
+      <ol>
+        <li>Zkontroluj, že je aktivita ve Stravě (otevři ji tam).</li>
+        <li>Tady klepni na <b>Synchronizovat teď</b>.</li>
+        <li>Pořád nic? Je možné, že Strava nepodporuje tento druh aktivity (např. golf). FORMA přebírá běh, kolo, plavání, chůzi, turistiku, jógu a posilování.</li>
+        <li>Pomůže také Stravu odpojit a propojit znovu.</li>
+      </ol>
     </details>
   </section>
 
