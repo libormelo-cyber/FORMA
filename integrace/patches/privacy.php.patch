@@ -1,0 +1,10 @@
+--- a/api/routes/privacy.php	2026-12-28 12:24:32.000000000 +0000
++++ b/api/routes/privacy.php	2026-12-28 12:29:02.410414884 +0000
+@@ -44,6 +44,7 @@
+         'terminy' => $get('SELECT * FROM client_events WHERE user_id = ?', [$id]),
+         'kalendar' => $get('SELECT * FROM calendar_events WHERE user_id = ?', [$id]),
+         'nastaveni' => $get('SELECT k, v FROM user_prefs WHERE user_id = ?', [$id]),
++        'propojeni' => $get('SELECT provider, ext_id, scope, status, last_sync_at, created_at FROM integration_accounts WHERE user_id = ?', [$id]),   // bez tokenů
+         'prilohy' => $get('SELECT id, kind, measured_on, note, filename, size, created_at FROM attachments WHERE user_id = ?', [$id]),
+         'zpravy' => $get("SELECT conversation_id, sender_id, body, created_at FROM messages WHERE conversation_id IN $mine", [$id]),
+         'podpora' => $get('SELECT sender_id, body, created_at FROM support_messages WHERE thread_id = ?', [$id]),

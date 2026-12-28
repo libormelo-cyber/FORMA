@@ -38,3 +38,10 @@ Stav: sbíráme, nic se zatím nevydává.
 
 ## G. Integrace (3. dávka)
 15. **FORMA jako jedno místo pro všechny nejpoužívanější aplikace**: Strava, Kalorické tabulky, Apple Zdraví + další dle návrhu. [P1, velká] Rozpracováno v `INTEGRACE.md` (datový model, fáze, rozhodnutí).
+
+## H. Stav po získání zdrojového kódu backendu (verze 0.38.0)
+- Zdroj backendu (PHP) a zkompilovaný frontend dodán jako app.zip. **Nikdy ho necommitovat** (obsahuje `api/config.php` s přístupy k DB).
+- Hotovo v `integrace/`: napojení Stravy (backend, stránka Propojení, patche smazání účtu / export / zabezpečení `aktualizace.php`). Postup v `integrace/README.md`.
+- V 0.38 už je opraveno z mých dřívějších nálezů: omezení pokusů (rate limit), odhlášení ostatních zařízení po změně hesla, úplné smazání dat (erase_user_data).
+- Světlý režim: `theme.css` už obsahuje motiv „Ranní světlo“ – bod 8 je nutné řešit nad ním, ne od nuly.
+- `aktualizace.php` byl veřejný bez ochrany → patch s tajným klíčem připraven.

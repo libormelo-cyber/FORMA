@@ -1,0 +1,21 @@
+--- a/api/lib/core.php	2026-12-28 12:24:34.000000000 +0000
++++ b/api/lib/core.php	2026-12-28 12:29:02.409979227 +0000
+@@ -195,6 +195,9 @@
+ 
+     try { foreach (all('SELECT file_path FROM support_messages WHERE (thread_id = ? OR sender_id = ?) AND file_path IS NOT NULL', [$id, $id]) as $a) $files[] = $a['file_path']; } catch (Throwable $e) {}
+ 
++    // propojení s externími službami (Strava): zrušit přístup u Stravy a smazat uložené tokeny
++    if (function_exists('strava_disconnect')) { try { strava_disconnect($id); } catch (Throwable $e) { error_log('FORMA erase strava: ' . $e->getMessage()); } }
++
+     $steps = [
+         ['DELETE FROM support_messages WHERE thread_id = ? OR sender_id = ?', [$id, $id]],
+         ['DELETE FROM support_reads WHERE thread_id = ? OR user_id = ?', [$id, $id]],
+@@ -218,6 +221,8 @@
+         ["UPDATE trainer_passes SET client_name = 'Smazaný klient', client_email = '', note = NULL WHERE ? <> '' AND client_email = ?", [$email, $email]],
+         ['DELETE FROM calendar_events WHERE user_id = ?', [$id]],
+         ['DELETE FROM questionnaires WHERE user_id = ?', [$id]],
++        ['DELETE FROM external_activities WHERE user_id = ?', [$id]],
++        ['DELETE FROM integration_accounts WHERE user_id = ?', [$id]],
+         ['DELETE FROM auth_tokens WHERE user_id = ?', [$id]],
+         ['DELETE FROM login_links WHERE user_id = ?', [$id]],
+         ["UPDATE subscriptions SET status = 'cancelled', cancelled_at = COALESCE(cancelled_at, UTC_TIMESTAMP()) WHERE user_id = ? AND status IN ('trial','active')", [$id]],
