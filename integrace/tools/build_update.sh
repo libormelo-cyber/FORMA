@@ -55,14 +55,14 @@ w = pathlib.Path(sys.argv[1]); ver = sys.argv[2]
 h = (w/'.htaccess').read_text(encoding='utf-8')
 old = '(index\\.html|sw\\.js|version\\.txt|\\.php)$'
 assert old in h, '.htaccess se změnil'
-h = h.replace(old, '(index\\.html|sw\\.js|version\\.txt|\\.php|(propojeni|vysledky|mapa|kredity|tyden|prehled|forma-ext|funkce|pro-trenery|cenik|web)\\.(html|js|css)|integrace\\.css)$')
+h = h.replace(old, '(index\\.html|sw\\.js|version\\.txt|\\.php|(propojeni|vysledky|mapa|kredity|tyden|prehled|forma-ext|funkce|pro-trenery|cenik|web|planner)\\.(html|js|css)|integrace\\.css)$')
 (w/'.htaccess').write_text(h, encoding='utf-8')
 f = w/'forma-ext.js'; t = f.read_text(encoding='utf-8')
 f.write_text(t.replace(".html'", ".html?v=" + ver + "'"), encoding='utf-8')
 PY
 # .js a .css se v prohlížeči drží celý rok (.htaccess), proto mají naše soubory v odkazech číslo vydání, jinak by telefon vozil staré
-mkdir -p "$W/web" && cp "$HERE"/web/* "$W/web/"
-for f in "$W"/web/*.html; do sed -i -E "s#(src|href)=\"/web/web\.(js|css)\"#\1=\"/web/web.\2?v=$VER\"#g" "$f"; done
+mkdir -p "$W/web" && cp "$HERE"/web/*.{html,css,js} "$W/web/"
+for f in "$W"/web/*.html; do sed -i -E "s#(src|href)=\"/web/(web|planner)\.(js|css)\"#\1=\"/web/\2.\3?v=$VER\"#g" "$f"; done
 for f in "$W"/{propojeni,vysledky,mapa,kredity,tyden,prehled,index}.html; do
   sed -i -E "s#(src|href)=\"/(propojeni|vysledky|mapa|kredity|tyden|prehled|integrace|forma-ext|theme)\.(js|css)\"#\1=\"/\2.\3?v=$VER\"#g" "$f"
 done
