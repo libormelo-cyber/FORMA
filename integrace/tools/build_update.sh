@@ -28,6 +28,16 @@ new = """    if ($c && one('SELECT 1 FROM consents WHERE user_id = ?', [$c['id']
 assert s.count(old) == 1, 'admin.php se změnil'
 f.write_text(s.replace(old, new), encoding='utf-8')
 PY
+# náhradní testovací účet (test-ID-t@klient.forma) se musí chovat stejně jako test-ID@klient.forma
+python3 - "$W" <<'PY'
+import sys, pathlib
+for rel in ['api/routes/client.php', 'api/lib/engage.php', 'api/lib/push.php']:
+    f = pathlib.Path(sys.argv[1]) / rel
+    s = f.read_text(encoding='utf-8'); o = s
+    s = s.replace(r'test-\d+@klient\.forma', r'test-\d+(?:-t)?@klient\.forma').replace(r'test-(\d+)@klient\.forma', r'test-(\d+)(?:-t)?@klient\.forma')
+    assert s != o, rel + ' se změnil'
+    f.write_text(s, encoding='utf-8')
+PY
 # nové soubory
 cp "$HERE"/api/routes/{strava,results,places,credits,templates,food,club}.php "$W/api/routes/"
 cp "$HERE"/{propojeni,vysledky,mapa,kredity,tyden,prehled,jidelnicek,sablony,vyzvy}.html "$HERE"/{propojeni,vysledky,mapa,kredity,tyden,prehled,jidelnicek,sablony,vyzvy,forma-ext}.js "$HERE/integrace.css" "$HERE/mapa.css" "$W/"
