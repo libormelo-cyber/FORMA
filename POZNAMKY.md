@@ -58,3 +58,6 @@ Zbývá a vyžaduje zdrojový kód frontendu (React): tlačítko Zrušit/Přesun
 
 ## K. Vydání 0.39.0 (aktualizace.zip)
 Sestavuje `integrace/tools/build_update.sh <app> <verze> <zip>` z aktuální aplikace + složky `integrace/`. Obsahuje: Strava, výsledky a rekordy, návody, mapa míst, zrušení tréninku (API + stránka Týden), kredity (1 kr = 1 Kč, platnost 12 měsíců, propadají při smazání účtu), plovoucí menu „⋯“ s odkazy, patch zabezpečení aktualizace.php (klíč `update_key` volitelný). Rozhodnutí: podíl trenéra výchozí 70 % (nastavitelné), ceny služeb výchozí (nastavitelné).
+
+## L. Vydání 0.39.0, 2. verze
+Zapojeno přímo do aplikace (úprava zkompilovaného balíku): položky v Profilu, Strava v Měření a hodinky, zrušení tréninku v plánu, pouze světlý vzhled, okno „Co je nového“ po aktualizaci. Postup a omezení v `integrace/README.md`.

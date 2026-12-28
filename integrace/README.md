@@ -13,6 +13,9 @@ Hotový backend + stránka „Propojení“. Otestováno lokálně proti kopii k
 
 Patche jdou použít příkazem `patch -p1 < patches/xxx.patch` v kořeni webu, nebo ručně (jsou to 2–7 řádků).
 
+## Zapojení přímo do aplikace (verze 0.39)
+`tools/patch_bundle.py` upraví zkompilovaný balík aplikace (bez zdrojů Reactu) a `tools/build_update.sh` ho spustí: v Profilu přibudou položky (Výsledky, Týdenní trénink, Propojit hodinky a Stravu, Mapa míst, Kredity, Co je nového), v části Měření a hodinky je nahoře tlačítko Propojit Stravu, v okně tréninku je „Zrušit trénink“ s důvody, zrušený trénink je v plánu přeškrtnutý. Vzhled je pouze světlý (theme.js, index.html, manifest). „Co je nového“ se ukáže jednou po každé aktualizaci (`forma-ext.js`). Když se aplikace změní tak, že některý úsek nejde najít, skript skončí chybou a nic nepřepíše.
+
 ## Další části (2. dávka)
 | Soubor | Kam | Co dělá |
 |---|---|---|

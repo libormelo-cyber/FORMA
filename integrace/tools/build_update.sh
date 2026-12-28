@@ -16,6 +16,25 @@ done
 cp "$HERE"/api/routes/{strava,results,places,credits}.php "$W/api/routes/"
 cp "$HERE"/{propojeni,vysledky,mapa,kredity,tyden}.html "$HERE"/{propojeni,vysledky,mapa,kredity,tyden,forma-ext}.js "$HERE/integrace.css" "$W/"
 mkdir -p "$W/vendor" && cp -r "$HERE/vendor/leaflet" "$W/vendor/"
+# čistě světlý vzhled: motiv se nedá přepnout na tmavý
+python3 - "$W" <<'PY'
+import sys, pathlib, re
+w = pathlib.Path(sys.argv[1])
+t = (w/'theme.js').read_text(encoding='utf-8')
+t2 = t.replace("function get() { try { return localStorage.getItem(KEY) || 'auto'; } catch (e) { return 'auto'; } }", "function get() { return 'light'; }").replace("set: function (v) { try { localStorage.setItem(KEY, v); } catch (e) {} apply(); }", "set: function () { apply(); }")
+assert t2 != t and "return 'light'" in t2, 'theme.js se změnil'
+(w/'theme.js').write_text(t2, encoding='utf-8')
+h = (w/'index.html').read_text(encoding='utf-8')
+h = h.replace('<html lang="cs">', '<html lang="cs" data-theme="light">').replace('content="#07080a"', 'content="#f5f2ec"').replace('content="black-translucent"', 'content="default"')
+(w/'index.html').write_text(h, encoding='utf-8')
+m = (w/'manifest.webmanifest').read_text(encoding='utf-8')
+(w/'manifest.webmanifest').write_text(m.replace('#0b0c0e', '#f5f2ec'), encoding='utf-8')
+PY
+# úpravy zkompilované aplikace (menu, plán, hodinky)
+python3 "$HERE/tools/patch_bundle.py" "$W" "$VER"
+# staré balíky aplikace do zipu nepatří (starší než 14 dní je aktualizace.php sama smaže)
+new=$(grep -o "index-[A-Za-z0-9_-]*\.js" "$W/index.html" | head -1)
+find "$W/assets" -name "index-*.js" ! -name "$new" -delete
 # menu: skript se načte na každé stránce aplikace
 grep -q forma-ext.js "$W/index.html" || sed -i 's#<script src="/unread.js" defer></script>#<script src="/unread.js" defer></script>\n    <script src="/forma-ext.js" defer></script>#' "$W/index.html"
 # nová verze + nová zásoba service workeru (klienti si načtou nové soubory)

@@ -1,5 +1,5 @@
 --- a/api/routes/plan.php	2026-12-28 12:24:32.000000000 +0000
-+++ b/api/routes/plan.php	2026-12-28 12:35:09.089975620 +0000
++++ b/api/routes/plan.php	2026-12-28 12:55:24.992494522 +0000
 @@ -10,7 +10,8 @@
          if (json_encode($n) !== json_encode($s)) { q('UPDATE plan_weeks SET sessions = ? WHERE id = ?', [json_encode($n, JSON_UNESCAPED_UNICODE), $w['id']]); $s = $n; }
      }
@@ -43,6 +43,14 @@
      // přesun na jiný den
      if (input('day') !== null && input('done') === null) {
          $day = (int) input('day');
+@@ -249,6 +267,7 @@
+         return plan_week_client(one('SELECT * FROM plan_weeks WHERE id = ?', [$w['id']]));
+     }
+     $done = (bool) input('done', true);
++    if (($s[$i]['status'] ?? '') === 'cancelled') unset($s[$i]['status'], $s[$i]['cancelled_at'], $s[$i]['cancel_reason']);   // odškrtnutí zrušeného = vrátit do plánu
+     if ($done && empty($s[$i]['done']) && !empty($s[$i]['log_ids'])) {
+         // už je zapsaná část (oranžová) – jen potvrdit jako splněné, bez dalšího záznamu
+         $s[$i]['done'] = true; $s[$i]['status'] = 'done'; $s[$i]['manual_done'] = true; $s[$i]['done_at'] = now_utc();
 --- a/api/routes/trainer.php	2026-12-28 12:24:33.000000000 +0000
 +++ b/api/routes/trainer.php	2026-12-28 12:35:09.090306124 +0000
 @@ -60,7 +60,8 @@

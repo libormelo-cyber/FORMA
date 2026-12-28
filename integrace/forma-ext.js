@@ -1,11 +1,12 @@
 /* FORMA – doplňkové stránky v menu. Plovoucí tlačítko „Více“ s odkazy na Týden, Výsledky, Propojení, Mapu a Kredity.
-   Nezasahuje do zkompilované aplikace, jen se přidá na konec stránky. Zobrazí se přihlášeným na cestách /app, /trener, /admin. */
+   Nezasahuje do zkompilované aplikace, jen se přidá na konec stránky. Tlačítko vidí trenéři a správce (klienti mají stejné odkazy v Profilu); okno „Co je nového“ vidí všichni. */
 (function () {
   'use strict';
   var LINKS = [['/tyden.html', 'Týdenní trénink'], ['/vysledky.html', 'Výsledky a rekordy'], ['/propojeni.html', 'Propojení hodinek'], ['/mapa.html', 'Mapa míst'], ['/kredity.html', 'Kredity']];
   var root = null;
   function token() { try { return localStorage.getItem('forma_token'); } catch (e) { return null; } }
   function wanted() { return !!token() && /^\/(app|trener|admin)(\/|$)/.test(location.pathname); }
+  function showFab() { return wanted() && role() === 'trainer'; }   // klienti mají odkazy přímo v Profilu
   function build() {
     root = document.createElement('div'); root.id = 'forma-ext';
     root.innerHTML = '<style>#forma-ext{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;font-family:"FORMA Text",system-ui,sans-serif}' +
@@ -19,12 +20,63 @@
     document.body.appendChild(root);
   }
   function sync() {
-    var w = wanted();
+    var w = showFab();
     if (w && !root) build();
     if (root) root.style.display = w ? '' : 'none';
   }
   // aplikace mění adresu bez načtení stránky → hlídat změnu cesty
   var last = '';
   setInterval(function () { var k = location.pathname + '|' + !!token(); if (k !== last) { last = k; sync(); } }, 800);
+
+  /* ---------- Co je nového: ukáže se jednou po každé aktualizaci, znovu v Profilu → Co je nového ---------- */
+  var NEWS = {
+    client: [
+      ['Zrušení tréninku', 'V plánu klepni na trénink a zvol „Zrušit trénink“. Řekneš proč a trenér to uvidí. Jde to vrátit zpět.', '/app/plan', 'Otevřít plán'],
+      ['Hodinky a Strava', 'Tréninky z Garminu, Apple Watch a dalších hodinek se ukládají samy. Návod krok za krokem tam najdeš.', '/propojeni.html', 'Propojit'],
+      ['Výsledky a rekordy', 'Přehledné grafy, vývoj po týdnech a tvoje nejlepší časy.', '/vysledky.html', 'Zobrazit výsledky'],
+      ['Mapa míst', 'Posilovny, bazény, koupání v přírodě, místa k běhu a pro kolo po celé ČR, s cenami a hodnocením.', '/mapa.html', 'Otevřít mapu'],
+      ['Kredity', 'Dokup si jen to, co potřebuješ, třeba jídelníček nebo konzultaci s trenérem.', '/kredity.html', 'Zobrazit kredity'],
+      ['Světlý vzhled', 'Aplikace je teď celá ve světlém, přehledném vzhledu.', null, null]
+    ],
+    trainer: [
+      ['Objednávky za kredity', 'Klienti si u tebe mohou objednat služby za kredity. Splněné označ jako hotové a podíl se ti připíše.', '/kredity.html', 'Zobrazit objednávky'],
+      ['Klient zrušil trénink', 'Když klient trénink zruší, dostaneš upozornění s důvodem.', null, null],
+      ['Výsledky klienta', 'Grafy a rekordy klienta najdeš v jeho detailu.', null, null],
+      ['Mapa míst', 'Posilovny, bazény a místa pro trénink po celé ČR.', '/mapa.html', 'Otevřít mapu'],
+      ['Světlý vzhled', 'Aplikace je teď celá ve světlém vzhledu.', null, null]
+    ]
+  };
+  function role() { try { var m = JSON.parse(localStorage.getItem('forma_me') || 'null'); return m && (m.role === 'trainer' || m.role === 'admin') ? 'trainer' : 'client'; } catch (e) { return 'client'; } }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function showNews(version, force) {
+    if (document.getElementById('forma-news')) return;
+    var items = NEWS[role()];
+    var box = document.createElement('div'); box.id = 'forma-news'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Co je nového');
+    box.innerHTML = '<style>#forma-news{position:fixed;inset:0;z-index:2147483600;background:rgba(30,18,8,.45);display:flex;align-items:flex-end;justify-content:center;font-family:"FORMA Text",system-ui,sans-serif}' +
+      '#forma-news .fn{background:var(--surface,#fff);color:var(--text,#15120f);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}' +
+      '#forma-news h2{margin:0 0 4px;font-size:22px}#forma-news .sub{margin:0 0 14px;color:var(--muted,#6d635b);font-size:14px}' +
+      '#forma-news .it{padding:12px 0;border-top:1px solid var(--line,rgba(0,0,0,.08))}#forma-news .it b{display:block;font-size:16px}#forma-news .it p{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--muted,#6d635b)}' +
+      '#forma-news .it a{display:inline-block;margin-top:8px;font-weight:700;font-size:14px;color:var(--accent,#c8421a)}' +
+      '#forma-news button{margin-top:14px;width:100%;min-height:50px;border:0;border-radius:16px;background:var(--accent,#c8421a);color:var(--accent-ink,#fff);font:inherit;font-weight:800;font-size:16px;cursor:pointer}</style>' +
+      '<div class="fn"><h2>Co je nového</h2><p class="sub">FORMA ' + esc(version || '') + '</p>' +
+      items.map(function (i) { return '<div class="it"><b>' + esc(i[0]) + '</b><p>' + esc(i[1]) + '</p>' + (i[2] ? '<a href="' + i[2] + '">' + esc(i[3]) + ' →</a>' : '') + '</div>'; }).join('') +
+      '<button type="button">Rozumím</button><p class="sub" style="margin-top:10px;text-align:center">Znovu to najdeš v Profilu → Co je nového.</p></div>';
+    function close() { try { localStorage.setItem('forma_whatsnew', version || '1'); } catch (e) {} box.remove(); }
+    box.querySelector('button').onclick = close;
+    box.addEventListener('click', function (e) { if (e.target === box) close(); });
+    document.body.appendChild(box); box.querySelector('button').focus();
+  }
+  function version(cb) { fetch('/version.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { cb(t.trim()); }, function () { cb(''); }); }
+  window.formaWhatsNew = { show: function () { version(function (v) { showNews(v, true); }); } };
+  var newsDone = false;
+  function newsCheck() {
+    if (newsDone || !wanted()) return;
+    newsDone = true;
+    version(function (v) {
+      var seen = null; try { seen = localStorage.getItem('forma_whatsnew'); } catch (e) {}
+      if (v && seen !== v) setTimeout(function () { if (wanted()) showNews(v, false); }, 1500);
+    });
+  }
+  setInterval(newsCheck, 1200);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync); else sync();
 })();
