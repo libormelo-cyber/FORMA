@@ -44,6 +44,10 @@ grep -q forma-ext.js "$W/index.html" || sed -i 's#<script src="/unread.js" defer
 echo -n "$VER" > "$W/version.txt"
 sed -i -E "s/forma-v[0-9]+(-[A-Za-z0-9.]+)?/forma-v$(echo "$VER" | tr -c "A-Za-z0-9\n" "-")/" "$W/sw.js"   # každé vydání má vlastní název mezipaměti, aby se staré soubory nikdy nedržely
 sed -i "s#/forma-ext.js\"#/forma-ext.js?v=$VER\"#" "$W/index.html"
+# ikona aplikace v barvách FORMY (oranžová + krémová); odkazy dostanou číslo vydání, protože telefony ikony drží v paměti
+for f in icon.svg icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png favicon.ico; do cp "$HERE/ikony/$f" "$W/$f"; done
+sed -i -E "s#(href=\"/(favicon\.ico|icon\.svg|apple-touch-icon\.png))\"#\1?v=$VER\"#g" "$W/index.html"
+sed -i -E "s#\"src\": \"/(icon[^\"?]*)\"#\"src\": \"/\1?v=$VER\"#g" "$W/manifest.webmanifest"
 # naše nezahashované stránky a skripty se nesmí držet v mezipaměti (jinak telefon ukazuje starou verzi)
 python3 - "$W" "$VER" <<'PY'
 import sys, pathlib

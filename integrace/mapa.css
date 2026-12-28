@@ -11,7 +11,8 @@ html, body { height: 100%; margin: 0; font-family: "FORMA Text", system-ui, sans
 .chips2::-webkit-scrollbar { display: none; }
 .pill { flex: none; display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 18px; border: 0; background: #fff; color: #1b1612; font: inherit; font-size: 14px; font-weight: 600; box-shadow: 0 1px 6px rgba(30,18,8,.2); cursor: pointer; white-space: nowrap; }
 .pill i { width: 10px; height: 10px; border-radius: 50%; display: block; }
-.pill.off { opacity: .6; font-weight: 500; }
+.pill.off { opacity: .55; font-weight: 500; }
+.pill.sel { box-shadow: 0 0 0 2px var(--accent, #c8421a), 0 1px 6px rgba(30,18,8,.2); }
 .pill.on { background: var(--accent, #c8421a); color: var(--accent-ink, #fff); }
 .fabs { position: absolute; z-index: 500; right: 12px; display: grid; gap: 10px; }
 .sheet { position: absolute; z-index: 600; left: 0; right: 0; bottom: 0; background: var(--surface, #fff); color: var(--text, #1b1612); border-radius: 22px 22px 0 0; box-shadow: 0 -4px 24px rgba(30,18,8,.2); padding: 8px 16px calc(env(safe-area-inset-bottom) + 14px); max-height: 62vh; overflow: auto; transition: transform .2s; }

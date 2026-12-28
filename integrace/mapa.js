@@ -182,14 +182,23 @@
       picked = e.latlng; $('addhint').textContent = 'Místo vybráno. Doplň název a odešli.';
       if (pickMarker) pickMarker.setLatLng(e.latlng); else pickMarker = L.marker(e.latlng).addTo(map);
     });
+    // Filtry: když je vše zapnuto, klepnutí na druh ukáže jen ten druh; další klepnutí druhy přidává/ubírá; když nezbude žádný, zobrazí se zase vše
+    var pills = {};
+    function allOn() { return Object.keys(types).every(function (k) { return active[k]; }); }
+    function refreshChips() { var all = allOn(); Object.keys(pills).forEach(function (k) { pills[k].classList.toggle('off', !all && !active[k]); pills[k].classList.toggle('sel', !all && !!active[k]); }); }
     Object.keys(types).forEach(function (k) {
       active[k] = true;
       var b = document.createElement('button'); b.className = 'pill'; b.innerHTML = '<i style="background:' + COLORS[k] + '"></i>' + esc(SHORT[k] || types[k]);
-      b.onclick = function () { active[k] = !active[k]; b.classList.toggle('off', !active[k]); query(); };
-      $('chips').appendChild(b);
+      b.onclick = function () {
+        if (allOn()) { Object.keys(types).forEach(function (x) { active[x] = x === k; }); }
+        else { active[k] = !active[k]; if (!Object.keys(types).some(function (x) { return active[x]; })) Object.keys(types).forEach(function (x) { active[x] = true; }); }
+        refreshChips(); query();
+      };
+      pills[k] = b; $('chips').appendChild(b);
     });
     var f = document.createElement('button'); f.className = 'pill'; f.textContent = 'Zdarma';
     f.onclick = function () { onlyFree = !onlyFree; f.classList.toggle('on', onlyFree); query(); }; $('chips').insertBefore(f, $('chips').firstChild);
+    var all = document.createElement('button'); all.className = 'pill'; all.textContent = 'Vše'; all.onclick = function () { Object.keys(types).forEach(function (x) { active[x] = true; }); onlyFree = false; f.classList.remove('on'); refreshChips(); query(); }; $('chips').insertBefore(all, $('chips').firstChild);
     home(); query();
   }, function (e) { setSheet('<h2>Mapu se nepodařilo načíst</h2><p class="sub">' + esc(e.message) + '</p><div class="acts"><a class="main" href="/app">Zpět do aplikace</a></div>'); });
 
