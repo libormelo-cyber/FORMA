@@ -35,3 +35,6 @@ Stav: sbíráme, nic se zatím nevydává.
 - Strava synchronizaci s Garminem nedělá přes veřejné API: je to partnerské propojení účtů (Garmin Connect → Strava, klient jen povolí oprávnění "Activities").
 - Garmin Connect Developer Program je jen pro firmy, nutné schválení, nové žádosti jsou podle fór pozastavené (ověřit u Garminu).
 - Alternativa: napojit se na Stravu (veřejné OAuth API, klient se přihlásí jedním klikem, data chodí přes webhook). Klient má Garmin → Strava → FORMA.
+
+## G. Integrace (3. dávka)
+15. **FORMA jako jedno místo pro všechny nejpoužívanější aplikace**: Strava, Kalorické tabulky, Apple Zdraví + další dle návrhu. [P1, velká] Rozpracováno v `INTEGRACE.md` (datový model, fáze, rozhodnutí).
