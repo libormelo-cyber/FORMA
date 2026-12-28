@@ -4,11 +4,11 @@
  // Tento soubor zůstává na serveru – příště stačí nahrát jen aktualizace.zip a otevřít tuto adresu.
  declare(strict_types=1);
  ini_set('display_errors', '0');
-+// Ochrana: když je v api/config.php nastavený 'update_key' (min. 20 znaků), stránka se otevře jen jako …/aktualizace.php?k=KLÍČ,
++// Ochrana: když je v api/config.php (nebo v api/update_key.php) nastavený 'update_key' (min. 20 znaků), stránka se otevře jen jako …/aktualizace.php?k=KLÍČ,
 +// jinak se tváří, že neexistuje. Bez klíče funguje jako dřív, ale zobrazí varování.
 +$cfgFile = __DIR__ . '/api/config.php';
 +$cfg = is_file($cfgFile) ? (require $cfgFile) : [];
-+$key = (string) ($cfg['update_key'] ?? '');
++$key = (string) ($cfg['update_key'] ?? (is_file(__DIR__ . '/api/update_key.php') ? (require __DIR__ . '/api/update_key.php') : ''));
 +$noKey = strlen($key) < 20;
 +if (!$noKey && !hash_equals($key, (string) ($_GET['k'] ?? ''))) { http_response_code(404); exit('Nenalezeno'); }
  $dir = __DIR__; $msg = null; $ok = false; $ver = null; $none = false;

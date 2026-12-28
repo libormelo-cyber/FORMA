@@ -32,6 +32,9 @@ m = (w/'manifest.webmanifest').read_text(encoding='utf-8')
 PY
 # úpravy zkompilované aplikace (menu, plán, hodinky)
 python3 "$HERE/tools/patch_bundle.py" "$W" "$VER"
+# klíč k aktualizační stránce: stejný při každém vydání (soubor update_key.txt), v zipu jako api/update_key.php
+[ -s "$HERE/update_key.txt" ] || head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32 > "$HERE/update_key.txt"
+printf '<?php return %s;\n' "'$(cat "$HERE/update_key.txt")'" > "$W/api/update_key.php"
 # staré balíky aplikace do zipu nepatří (starší než 14 dní je aktualizace.php sama smaže)
 new=$(grep -o "index-[A-Za-z0-9_-]*\.js" "$W/index.html" | head -1)
 find "$W/assets" -name "index-*.js" ! -name "$new" -delete
