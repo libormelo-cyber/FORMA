@@ -5,7 +5,7 @@
   if (!token) { location.href = '/prihlaseni'; return; }
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function api(m, u, b) { return fetch('/api' + u, { method: m, headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: b ? JSON.stringify(b) : undefined }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Nepodařilo se'); return j; }); }); }
+  function api(m, u, b) { return fetch('/api' + u, { method: m, headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: b ? JSON.stringify(b) : undefined }).then(function (r) { return r.json().then(function (j) { if (r.status === 403) throw new Error('Tahle část je jen pro klienty. Jsi přihlášený jako trenér nebo správce, přepni se do pohledu klienta.'); if (!r.ok) throw new Error(j.error || 'Nepodařilo se'); return j; }); }); }
   var day = null, S = null;
   var SPN = { beh: 'běh', cyklistika: 'kolo', plavani: 'plavání', fitness: 'posilování', joga: 'jóga', chuze: 'chůze', turistika: 'turistika' };
   var MEALS = [['snidane', 'Snídaně'], ['obed', 'Oběd'], ['vecere', 'Večeře'], ['svacina', 'Svačiny']];

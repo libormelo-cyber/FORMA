@@ -23,7 +23,7 @@
   }
 
   fetch('/api/results', { headers: { Authorization: 'Bearer ' + token } })
-    .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Nepodařilo se načíst'); return j; }); })
+    .then(function (r) { return r.json().then(function (j) { if (r.status === 403) throw new Error('Tahle část je jen pro klienty. Jsi přihlášený jako trenér nebo správce, přepni se do pohledu klienta.'); if (!r.ok) throw new Error(j.error || 'Nepodařilo se načíst'); return j; }); })
     .then(function (d) {
       var empty = d.this_month.workouts === 0 && d.last_month.workouts === 0 && !d.records.length;
       $('lead').textContent = empty ? 'Až zapíšeš první trénink, uvidíš tu svůj vývoj a rekordy.' : 'Tvůj pohyb přehledně: co se ti daří, kde jsi nejlepší a jak na tom jsi.';

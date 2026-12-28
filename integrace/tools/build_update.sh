@@ -12,6 +12,22 @@ for p in core.php privacy.php aktualizace.php zruseni-treninku htaccess-mapa; do
   f="$HERE/patches/$p"; [ -f "$f" ] || f="$HERE/patches/$p.patch"
   (cd "$W" && patch -p1 --no-backup-if-mismatch -s < "$f")
 done
+# správce: přepínač „Klient“ nesmí selhat, když je adresa testovacího účtu obsazená (použije se jiná)
+python3 - "$W" <<'PY'
+import sys, pathlib
+f = pathlib.Path(sys.argv[1]) / 'api/routes/admin.php'
+s = f.read_text(encoding='utf-8')
+old = """    if ($c && one('SELECT 1 FROM consents WHERE user_id = ?', [$c['id']]))
+        fail(409,"""
+new = """    if ($c && one('SELECT 1 FROM consents WHERE user_id = ?', [$c['id']])) {
+        $email = 'test-' . $a['id'] . '-t@klient.forma';
+        $c = one('SELECT id FROM users WHERE email = ?', [$email]);
+    }
+    if ($c && one('SELECT 1 FROM consents WHERE user_id = ?', [$c['id']]))
+        fail(409,"""
+assert s.count(old) == 1, 'admin.php se změnil'
+f.write_text(s.replace(old, new), encoding='utf-8')
+PY
 # nové soubory
 cp "$HERE"/api/routes/{strava,results,places,credits,templates,food,club}.php "$W/api/routes/"
 cp "$HERE"/{propojeni,vysledky,mapa,kredity,tyden,prehled,jidelnicek,sablony,vyzvy}.html "$HERE"/{propojeni,vysledky,mapa,kredity,tyden,prehled,jidelnicek,sablony,vyzvy,forma-ext}.js "$HERE/integrace.css" "$HERE/mapa.css" "$W/"

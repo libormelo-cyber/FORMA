@@ -9,7 +9,7 @@
   function say(t, bad) { $('msg').textContent = t || ''; $('msg').style.color = bad ? 'var(--danger,#ff6b4a)' : 'var(--accent,#c8ff2e)'; }
   function api(method, path, body) {
     return fetch('/api' + path, { method: method, headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Něco se nepovedlo'); return j; }); });
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 403) throw new Error('Tahle část je jen pro klienty. Jsi přihlášený jako trenér nebo správce, přepni se do pohledu klienta.'); if (!r.ok) throw new Error(j.error || 'Něco se nepovedlo'); return j; }); });
   }
   var DAYS = ['', 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota', 'Neděle'];
   var REASONS = [['ill', 'Jsem nemocný(á)'], ['injury', 'Zranění nebo bolest'], ['time', 'Nemám čas'], ['weather', 'Počasí'], ['other', 'Jiný důvod']];
