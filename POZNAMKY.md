@@ -50,3 +50,8 @@ Stav: sbíráme, nic se zatím nevydává.
 Hotovo v `integrace/` (backend + samostatné stránky), viz `integrace/README.md`:
 - zrušení tréninku s důvodem (API + patch), výsledky a osobní rekordy (`vysledky.html`), návody k propojení hodinek (`propojeni.html`), mapa míst (posilovny, atletika, jóga, bazény, koupání, běh/kolo; ceny a kvalita vody od uživatelů po schválení; import z OSM).
 Zbývá a vyžaduje zdrojový kód frontendu (React): tlačítko Zrušit/Přesunout v plánu a přehlednější týdenní trénink, odkazy na nové stránky v menu, generátor plánu s ohledem na zdravotní omezení (je ve frontendu, `planEngine.js`), světlý režim, analýza videa, odznaky (výzvy už v backendu jsou), nativní aplikace.
+
+## J. Kredity (5. dávka)
+16. **Nákup kreditů** použitelných v celé aplikaci (klientská i trenérská sekce). Příklad: klient s nejlevnějším balíčkem dokoupí jen jídelníček za kredity. Kredity se dají využít i v trenérské sekci. [P1, backend + platby + frontend, právní/daňové ověření]
+   Návrh: kreditová účetní kniha (připsání/čerpání/expirace), katalog služeb s cenou v kreditech (jídelníček, konzultace, analýza techniky z videa, úprava plánu…), trenér dostane za provedenou službu podíl; nákup přes platební bránu (až bude), do té doby ruční připsání správcem v pilotu.
+   Otevřené: hodnota kreditu, expirace, vratky, podíl trenéra, DPH (jednoúčelový vs. víceúčelový poukaz) – ověřit s účetní.
