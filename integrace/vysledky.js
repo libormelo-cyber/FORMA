@@ -42,6 +42,18 @@
       bars($('weeks'), d.weeks, function (w) { var x = new Date(w.start + 'T12:00:00'); return x.getDate() + '.' + (x.getMonth() + 1) + '.'; }, function (w) { return w.minutes; }, 'Minuty pohybu po týdnech');
       bars($('months'), d.months, function (m) { return MONTHS[parseInt(m.month.slice(5), 10) - 1]; }, function (m) { return m.minutes; }, 'Minuty pohybu po měsících');
 
+      var bd = d.badges || [], got = bd.filter(function (b) { return b.earned; }).length;
+      $('badgeHint').textContent = 'Získáno ' + got + ' z ' + bd.length + '. Šedé ti ještě chybí, pod nimi vidíš, kolik.';
+      $('badges').innerHTML = bd.slice().sort(function (a, b) { return (b.earned - a.earned) || (b.current / b.target - a.current / a.target); }).map(function (b) {
+        var pct = Math.round(b.current / b.target * 100);
+        return '<div class="badge' + (b.earned ? ' on' : '') + '"><div class="ic">' + b.icon + '</div><b>' + esc(b.title) + '</b><small>' + esc(b.desc) + '</small>' +
+          (b.earned ? '<em>Hotovo ✓</em>' : '<div class="track"><div class="fill" style="width:' + pct + '%"></div></div><em>' + cz(b.current) + ' / ' + b.target + '</em>') + '</div>';
+      }).join('');
+      $('share').onclick = function () {
+        var t = 'Můj měsíc ve FORMĚ: ' + d.this_month.workouts + ' tréninků, ' + hm(d.this_month.minutes) + ', ' + cz(d.this_month.km) + ' km' + (d.streak_weeks > 1 ? ', ' + d.streak_weeks + ' týdnů v řadě' : '') + '. Odznaků: ' + got + '.';
+        if (navigator.share) navigator.share({ title: 'FORMA', text: t, url: 'https://app.melovi.cz/' }).catch(function () {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { $('share').textContent = 'Zkopírováno ✓'; });
+      };
       var recent = Date.now() - 14 * 86400000;
       $('records').innerHTML = d.records.length ? d.records.map(function (g) {
         return '<div class="rec-group">' + esc(g.label) + '</div>' + g.items.map(function (r) {

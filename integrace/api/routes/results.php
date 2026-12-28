@@ -27,6 +27,7 @@ function results_for(int $uid): array {
     $weeks = []; for ($i = 11; $i >= 0; $i--) { $d = $monday->modify("-$i weeks")->format('Y-m-d'); $weeks[$d] = ['start' => $d, 'workouts' => 0, 'minutes' => 0, 'km' => 0.0]; }
     $months = []; for ($i = 11; $i >= 0; $i--) { $d = $monthStart->modify("-$i months")->format('Y-m'); $months[$d] = ['month' => $d, 'workouts' => 0, 'minutes' => 0, 'km' => 0.0]; }
     $bySport = []; $activeWeeks = []; $days = [];
+    $tot = ['workouts' => 0, 'minutes' => 0, 'km' => 0.0]; $sportsUsed = [];
     $recs = [];                      // [sport => [klíč => záznam]]
     $consider = function (string $sport, string $key, string $label, float $value, bool $lowerBetter, array $l, string $text, ?string $extra = null) use (&$recs) {
         $cur = $recs[$sport][$key] ?? null;
@@ -42,6 +43,7 @@ function results_for(int $uid): array {
         if (isset($weeks[$wk])) { $weeks[$wk]['workouts']++; $weeks[$wk]['minutes'] += $min; $weeks[$wk]['km'] += $km; }
         if (isset($months[$mo])) { $months[$mo]['workouts']++; $months[$mo]['minutes'] += $min; $months[$mo]['km'] += $km; }
         $activeWeeks[$wk] = true; $days[$loc->format('Y-m-d')] = true;
+        $tot['workouts']++; $tot['minutes'] += $min; $tot['km'] += $km; $sportsUsed[$sport] = true;
         if ($loc >= $today->modify('-90 days')) {
             $b = &$bySport[$sport]; $b ??= ['sport' => $sport, 'label' => RES_LABEL[$sport] ?? 'Jiné', 'workouts' => 0, 'minutes' => 0, 'km' => 0.0];
             $b['workouts']++; $b['minutes'] += $min; $b['km'] += $km; unset($b);
@@ -99,6 +101,28 @@ function results_for(int $uid): array {
     $order = ['beh', 'cyklistika', 'plavani', 'turistika', 'chuze', 'all'];
     $records = [];
     foreach ($order as $sp) if (!empty($recs[$sp])) $records[] = ['sport' => $sp, 'label' => $sp === 'all' ? 'Celkově' : (RES_LABEL[$sp] ?? $sp), 'items' => array_values($recs[$sp])];
+    // ---- odznaky (dobrovolná motivace: ukazují, co už je hotové a kolik chybí)
+    $have = fn (string $sp, string $k) => !empty($recs[$sp][$k]);
+    $mk = function (string $key, string $icon, string $title, string $desc, float $cur, float $target) { return ['key' => $key, 'icon' => $icon, 'title' => $title, 'desc' => $desc, 'current' => round(min($cur, $target), 1), 'target' => $target, 'earned' => $cur >= $target]; };
+    $badges = [
+        $mk('first', '🌱', 'První krok', 'Zapiš první trénink', $tot['workouts'], 1),
+        $mk('w10', '🔟', 'Rozjeto', '10 tréninků', $tot['workouts'], 10),
+        $mk('w50', '💪', 'Pravidelný', '50 tréninků', $tot['workouts'], 50),
+        $mk('w100', '🏆', 'Stovka', '100 tréninků', $tot['workouts'], 100),
+        $mk('s2', '🔥', 'Dva týdny v řadě', 'Cvič 2 týdny po sobě', $streakWeeks, 2),
+        $mk('s4', '🔥', 'Měsíc v řadě', 'Cvič 4 týdny po sobě', $streakWeeks, 4),
+        $mk('s12', '⚡', 'Čtvrtletí v řadě', 'Cvič 12 týdnů po sobě', $streakWeeks, 12),
+        $mk('h10', '⏱️', '10 hodin pohybu', 'Součet všech tréninků', $tot['minutes'] / 60, 10),
+        $mk('h50', '⏱️', '50 hodin pohybu', 'Součet všech tréninků', $tot['minutes'] / 60, 50),
+        $mk('km50', '🗺️', '50 kilometrů', 'Naběhat, nachodit a najet dohromady', $tot['km'], 50),
+        $mk('km250', '🗺️', '250 kilometrů', 'Naběhat, nachodit a najet dohromady', $tot['km'], 250),
+        $mk('km1000', '🚀', '1000 kilometrů', 'Naběhat, nachodit a najet dohromady', $tot['km'], 1000),
+        $mk('r5', '🏃', 'Běžecká pětka', 'Uběhni 5 km v jednom běhu', $have('beh', '5k') ? 1 : 0, 1),
+        $mk('r10', '🏃', 'Desítka', 'Uběhni 10 km v jednom běhu', $have('beh', '10k') ? 1 : 0, 1),
+        $mk('r21', '🥇', 'Půlmaraton', 'Uběhni 21 km v jednom běhu', $have('beh', '21k') ? 1 : 0, 1),
+        $mk('multi', '🎯', 'Všestranný', 'Vyzkoušej 3 různé sporty', count($sportsUsed), 3),
+        $mk('plan', '✅', 'Plán splněn', 'Splň celý plán za 4 týdny (min. 3 tréninky)', ($total >= 3 && $done >= $total) ? 1 : 0, 1),
+    ];
     $disp = fn ($x) => ['minutes' => (int) $x['minutes'], 'workouts' => (int) $x['workouts'], 'km' => round((float) $x['km'], 1)];
 
     return [
@@ -112,6 +136,8 @@ function results_for(int $uid): array {
         'plan' => ['done' => $done, 'total' => $total],
         'records' => $records,
         'tips' => $tips,
+        'totals' => ['workouts' => $tot['workouts'], 'minutes' => $tot['minutes'], 'km' => round($tot['km'], 1)],
+        'badges' => $badges,
     ];
 }
 
@@ -124,4 +150,27 @@ $router->get('/trainer/clients/{id}/results', function ($p) {
     $c = trainer_client_or_404($t, $p['id']);
     if (health_revoked((int) $c['id'])) fail(403, 'Klient odvolal souhlas se zdravotními údaji');
     return results_for((int) $c['id']);
+});
+
+// Přehled všech online klientů trenéra: kdo cvičí, kdo vypadává, kdo plní plán. Slouží jako „ranní kontrola“.
+$router->get('/trainer/overview', function () {
+    $t = auth('trainer');
+    $cs = all("SELECT u.id, u.name FROM users u WHERE u.trainer_id = ? AND u.deleted_at IS NULL ORDER BY u.name", [$t['id']]);
+    $out = [];
+    foreach ($cs as $c) {
+        $uid = (int) $c['id'];
+        if (function_exists('health_revoked') && health_revoked($uid)) { $out[] = ['id' => $uid, 'name' => $c['name'], 'status' => 'private']; continue; }
+        $r = results_for($uid);
+        $last = one('SELECT MAX(performed_at) m FROM workout_logs WHERE user_id = ?', [$uid])['m'] ?? null;
+        $days = $last ? (int) floor((time() - strtotime($last . ' UTC')) / 86400) : null;
+        $wk = $r['weeks'][11] ?? ['minutes' => 0, 'workouts' => 0]; $pw = $r['weeks'][10] ?? ['minutes' => 0];
+        $adh = $r['plan']['total'] ? (int) round($r['plan']['done'] / $r['plan']['total'] * 100) : null;
+        $status = $days === null ? 'new' : ($days >= 14 ? 'lost' : ($days >= 7 || ($adh !== null && $adh < 40) ? 'risk' : 'ok'));
+        $out[] = ['id' => $uid, 'name' => $c['name'], 'status' => $status, 'days_since' => $days, 'week_minutes' => (int) $wk['minutes'], 'prev_week_minutes' => (int) $pw['minutes'],
+            'week_workouts' => (int) $wk['workouts'], 'plan_pct' => $adh, 'streak_weeks' => $r['streak_weeks'], 'month_minutes' => $r['this_month']['minutes'],
+            'month_change_pct' => $r['change_minutes_pct'], 'new_records' => count(array_filter($r['tips'], fn ($x) => strpos($x, 'Nový osobní rekord') === 0))];
+    }
+    $rank = ['lost' => 0, 'risk' => 1, 'new' => 2, 'ok' => 3, 'private' => 4];
+    usort($out, fn ($a, $b) => [$rank[$a['status']], $a['name']] <=> [$rank[$b['status']], $b['name']]);
+    return ['clients' => $out, 'summary' => ['total' => count($out), 'lost' => count(array_filter($out, fn ($x) => $x['status'] === 'lost')), 'risk' => count(array_filter($out, fn ($x) => $x['status'] === 'risk')), 'ok' => count(array_filter($out, fn ($x) => $x['status'] === 'ok'))]];
 });

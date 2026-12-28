@@ -46,6 +46,7 @@ once('to:"/admin/nastaveni?sekce=mapy"}),n.jsx(__Line,{icon:Un,title:"Upozorněn
      'n.jsx(__Line,{icon:Rf,title:"Co je nového",sub:"Novinky v aplikaci",onClick:()=>window.formaWhatsNew&&window.formaWhatsNew.show(!0)}),'
      'n.jsx(__Line,{icon:Un,title:"Upozornění správců"', 'správce: nastavení')
 once('n.jsx(j,{icon:Rf,title:"Průvodce zónou trenéra",onClick:()=>{qu(e.team?"team":"external"),a("/trener")}}),',
+     'n.jsx(j,{icon:Va,title:"Přehled klientů – kdo vypadává",onClick:()=>{location.href="/prehled.html?v=' + version + '"}}),'
      'n.jsx(j,{icon:dx,title:"Kredity a objednávky",onClick:()=>{location.href="/kredity.html?v=' + version + '"}}),'
      'n.jsx(j,{icon:Va,title:"Mapa míst",onClick:()=>{location.href="/mapa.html?v=' + version + '"}}),'
      'n.jsx(j,{icon:Rf,title:"Co je nového",onClick:()=>window.formaWhatsNew&&window.formaWhatsNew.show(!0)}),'

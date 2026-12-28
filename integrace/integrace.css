@@ -65,3 +65,21 @@ label { display: block; font-size: 13px; color: var(--muted, #98a2ae); margin: 1
 .copy { margin: 6px 0; padding: 9px 12px; border-radius: 12px; background: var(--surface-2, #efe9e0); border: 1px dashed var(--line, rgba(0,0,0,.2)); cursor: pointer; font-size: 14px; word-break: break-all; }
 .copy::after { content: " ⧉"; opacity: .5; }
 #admin-strava label { display: block; margin-top: 10px; }
+
+/* odznaky, sdílení, přehled klientů */
+.badges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.badge { border: 1px solid var(--border, #e4ddd0); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 4px; opacity: .6; filter: grayscale(.85); background: var(--surface, #fff); }
+.badge.on { opacity: 1; filter: none; border-color: #c2370f; background: #fff4ee; }
+.badge .ic { font-size: 28px; line-height: 1; }
+.badge small { color: #6b655b; font-size: 12px; }
+.badge em { font-style: normal; font-size: 12px; font-weight: 600; color: #c2370f; }
+.badge .track { height: 6px; border-radius: 3px; background: #ece6da; overflow: hidden; }
+.badge .fill { height: 100%; background: #c2370f; }
+.shareBtn { width: 100%; padding: 14px; border: 0; border-radius: 14px; background: #c2370f; color: #fff; font: 600 16px inherit; margin: 6px 0 28px; }
+.cl { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 12px; border: 1px solid var(--border, #e4ddd0); border-radius: 14px; margin-bottom: 8px; background: var(--surface, #fff); text-decoration: none; color: inherit; }
+.cl b { font-size: 16px; }
+.cl .st { font-size: 12px; font-weight: 700; border-radius: 10px; padding: 3px 9px; align-self: start; }
+.st.lost { background: #fde2e0; color: #a3211b; } .st.risk { background: #fff0d1; color: #8a5a00; } .st.ok { background: #dff3e4; color: #1d6b34; } .st.new, .st.private { background: #ece6da; color: #6b655b; }
+.cl small { color: #6b655b; grid-column: 1 / -1; }
+.sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 16px; }
+.sum div { border-radius: 14px; padding: 12px; text-align: center; } .sum b { display: block; font-size: 26px; }

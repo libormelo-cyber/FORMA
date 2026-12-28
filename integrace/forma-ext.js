@@ -2,7 +2,7 @@
    Nezasahuje do zkompilované aplikace, jen se přidá na konec stránky. Tlačítko vidí trenéři a správce (klienti mají stejné odkazy v Profilu); okno „Co je nového“ vidí všichni. */
 (function () {
   'use strict';
-  var LINKS = [['/tyden.html', 'Týdenní trénink'], ['/vysledky.html', 'Výsledky a rekordy'], ['/propojeni.html', 'Propojení hodinek'], ['/mapa.html', 'Mapa míst'], ['/kredity.html', 'Kredity']];
+  var LINKS = [['/tyden.html', 'Týdenní trénink'], ['/vysledky.html', 'Výsledky a rekordy'], ['/propojeni.html', 'Propojení hodinek'], ['/mapa.html', 'Mapa míst'], ['/prehled.html', 'Přehled klientů'], ['/kredity.html', 'Kredity']];
   var root = null;
   function token() { try { return localStorage.getItem('forma_token'); } catch (e) { return null; } }
   function wanted() { return !!token() && /^\/(app|trener|admin)(\/|$)/.test(location.pathname); }
@@ -36,9 +36,11 @@
       ['Výsledky a rekordy', 'Přehledné grafy, vývoj po týdnech a tvoje nejlepší časy.', '/vysledky.html', 'Zobrazit výsledky'],
       ['Nová mapa míst', 'Celá obrazovka, filtry nahoře, nejlepší místa u tebe. Posilovny, bazény, koupání a místa pro běh a kolo po celé ČR.', '/mapa.html', 'Otevřít mapu'],
       ['Kredity', 'Dokup si jen to, co potřebuješ, třeba jídelníček nebo konzultaci s trenérem.', '/kredity.html', 'Zobrazit kredity'],
+      ['Odznaky a série', 'Ve výsledcích najdeš odznaky, kolik ti chybí k dalšímu, a můžeš sdílet svůj měsíc.', '/vysledky.html', 'Zobrazit odznaky'],
       ['Světlý vzhled', 'Aplikace je teď celá ve světlém, přehledném vzhledu.', null, null]
     ],
     trainer: [
+      ['Přehled klientů', 'Kdo cvičí, kdo vypadává a komu napsat jako prvnímu. Nahoře jsou ti, kdo to nejvíc potřebují.', '/prehled.html', 'Otevřít přehled'],
       ['Objednávky za kredity', 'Klienti si u tebe mohou objednat služby za kredity. Splněné označ jako hotové a podíl se ti připíše.', '/kredity.html', 'Zobrazit objednávky'],
       ['Klient zrušil trénink', 'Když klient trénink zruší, dostaneš upozornění s důvodem.', null, null],
       ['Výsledky klienta', 'Grafy a rekordy klienta najdeš v jeho detailu.', null, null],
