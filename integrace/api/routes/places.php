@@ -41,8 +41,9 @@ function places_tables(): void {
 
 // Jedna kategorie = jeden dotaz; "typ" jde do places.type, "skóre" určuje pořadí v „Nejlepší místa“
 const PLACE_OSM_CATS = [
-    ['gym',         '[leisure=fitness_centre][name]', 0],
-    ['gym',         '[amenity=gym][name]', 0],
+    ['gym',         '[leisure=fitness_centre]', 0],
+    ['gym',         '[amenity=gym]', 0],
+    ['gym',         '[sport~"fitness|gym|bodybuilding|crossfit|weightlifting|powerlifting"][leisure!~"pitch|track|stadium|swimming_pool"][name]', 0],
     ['gym',         '[leisure=sports_centre][sport~"fitness|gym|bodybuilding|crossfit|weightlifting|powerlifting"][name]', 0],
     ['gym',         '[shop=sports][sport~"fitness|gym"][name]', 0],
     ['studio',      '[leisure=sports_hall][name]', 0],
@@ -93,8 +94,10 @@ function osm_save(string $type, array $e, int $score): bool {
     $lat = $e['lat'] ?? $e['center']['lat'] ?? null; $lon = $e['lon'] ?? $e['center']['lon'] ?? null;
     $name = trim((string) ($t['name'] ?? ''));
     if ($name === '') {   // dráhy a venkovní stanoviště bývají v mapě bez jména: dá se jim obecný název
-        $name = ['track' => 'Atletická / běžecká dráha', 'pitch' => 'Atletické hřiště', 'fitness_station' => 'Venkovní posilovna', 'bicycle_track' => 'Cyklistická dráha'][$t['leisure'] ?? ''] ?? '';
-        if ($name !== '' && !empty($t['addr:city'])) $name .= ' – ' . $t['addr:city'];
+        $name = ['fitness_centre' => 'Posilovna', 'track' => 'Atletická / běžecká dráha', 'pitch' => 'Atletické hřiště', 'fitness_station' => 'Venkovní posilovna', 'bicycle_track' => 'Cyklistická dráha'][$t['leisure'] ?? ''] ?? '';
+        if ($name === '' && ($t['amenity'] ?? '') === 'gym') $name = 'Posilovna';
+        $where = trim(($t['addr:street'] ?? '') . ' ' . ($t['addr:housenumber'] ?? $t['addr:conscriptionnumber'] ?? '')) ?: ($t['addr:city'] ?? '');
+        if ($name !== '' && $where !== '') $name .= ' – ' . $where;
     }
     if ($lat === null || $lon === null || $name === '') return false;
     $addr = trim(($t['addr:street'] ?? '') . ' ' . ($t['addr:housenumber'] ?? $t['addr:conscriptionnumber'] ?? ''));
