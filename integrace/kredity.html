@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080a" />
+  <title>Kredity – FORMA</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/integrace.css">
+</head>
+<body>
+<main>
+  <a class="back" href="/app">← Zpět do aplikace</a>
+  <h1>Kredity</h1>
+  <p class="lead">Kredity použiješ na služby navíc, třeba jídelníček nebo konzultaci. 1 kredit = 1 Kč.</p>
+  <div id="msg" role="status"></div>
+
+  <section class="tiles" id="tiles"></section>
+
+  <section class="card" id="services-card"><h2>Za co můžeš platit kredity</h2><div id="services"></div></section>
+
+  <section class="card"><h2>Dobít kredity</h2><p id="topup"></p><div class="chips" id="packs"></div></section>
+
+  <section class="card hidden" id="trainer-card"><h2>Objednávky od klientů</h2><div id="trainer-orders"></div><p id="earn"></p></section>
+
+  <section class="card" id="orders-card"><h2>Moje objednávky</h2><div id="orders"></div></section>
+
+  <section class="card"><h2>Historie</h2><div id="history"></div>
+    <p class="hint">Kredity platí 12 měsíců od připsání. Nevyužité kredity po vypršení platnosti nebo po smazání účtu propadnou.</p></section>
+
+  <section class="card hidden" id="admin-card"><h2>Správce: dobít kredity</h2>
+    <label for="ad-email">E-mail uživatele</label><input id="ad-email" type="email" />
+    <label for="ad-amount">Počet kreditů</label><input id="ad-amount" type="number" min="1" inputmode="numeric" />
+    <label for="ad-note">Poznámka (číslo faktury / platby)</label><input id="ad-note" maxlength="200" />
+    <div class="row"><button class="primary" id="ad-go">Připsat</button></div>
+    <div id="ad-over"></div></section>
+</main>
+<script src="/kredity.js"></script>
+</body>
+</html>

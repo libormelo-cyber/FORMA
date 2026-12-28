@@ -1,15 +1,25 @@
 --- a/aktualizace.php	2026-12-28 12:24:29.000000000 +0000
-+++ b/aktualizace.php	2026-12-28 12:29:12.400984743 +0000
-@@ -5,6 +5,12 @@
++++ b/aktualizace.php	2026-12-28 12:47:12.841429829 +0000
+@@ -5,6 +5,13 @@
  // Tento soubor zůstává na serveru – příště stačí nahrát jen aktualizace.zip a otevřít tuto adresu.
  declare(strict_types=1);
  ini_set('display_errors', '0');
-+// Ochrana: stránka se otevře jen s tajným klíčem (…/aktualizace.php?k=KLÍČ). Klíč = 'update_key' v api/config.php (min. 20 znaků).
-+// Bez klíče nebo se špatným klíčem se tváří, že neexistuje.
++// Ochrana: když je v api/config.php nastavený 'update_key' (min. 20 znaků), stránka se otevře jen jako …/aktualizace.php?k=KLÍČ,
++// jinak se tváří, že neexistuje. Bez klíče funguje jako dřív, ale zobrazí varování.
 +$cfgFile = __DIR__ . '/api/config.php';
 +$cfg = is_file($cfgFile) ? (require $cfgFile) : [];
 +$key = (string) ($cfg['update_key'] ?? '');
-+if (strlen($key) < 20 || !hash_equals($key, (string) ($_GET['k'] ?? ''))) { http_response_code(404); exit('Nenalezeno'); }
++$noKey = strlen($key) < 20;
++if (!$noKey && !hash_equals($key, (string) ($_GET['k'] ?? ''))) { http_response_code(404); exit('Nenalezeno'); }
  $dir = __DIR__; $msg = null; $ok = false; $ver = null; $none = false;
  $old = is_file("$dir/version.txt") ? trim((string) file_get_contents("$dir/version.txt")) : null;
  
+@@ -56,7 +63,7 @@
+ <style>body{margin:0;background:#0b0c0e;color:#f3f4f6;font:16px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;padding:24px}.w{max-width:460px;margin:0 auto}
+ .c{background:#141619;border:1px solid #2a2e35;border-radius:18px;padding:18px;margin-top:16px}.ok{color:#c6f432}.no{color:#ff6b4a}.m{color:#9aa1ab;font-size:13px}
+ a{display:block;height:52px;border-radius:14px;background:#c6f432;color:#0b0c0e;font-weight:700;text-align:center;line-height:52px;text-decoration:none;margin-top:16px}</style></head>
+-<body><div class="w"><h1>FORMA – aktualizace</h1><div class="c">
++<body><div class="w"><h1>FORMA – aktualizace</h1><?php if ($noKey): ?><p style="color:#ff6b4a"><b>Pozor:</b> stránka aktualizace je veřejná. Do api/config.php doplň <code>'update_key' => 'dlouhý-náhodný-text'</code> (min. 20 znaků) a otvírej ji jako aktualizace.php?k=KLÍČ.</p><?php endif; ?><div class="c">
+ <?php if ($none): ?><p><b>Žádná nová aktualizace k instalaci.</b></p>
+ <p>Nainstalovaná verze: <b class="ok"><?= htmlspecialchars($old ?: 'neznámá') ?></b></p>
+ <p class="m">Pro aktualizaci nahraj do kořene app.melovi.cz soubor aktualizace.zip a obnov tuto stránku.</p><a href="/">Otevřít aplikaci</a>

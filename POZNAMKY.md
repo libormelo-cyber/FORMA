@@ -55,3 +55,6 @@ Zbývá a vyžaduje zdrojový kód frontendu (React): tlačítko Zrušit/Přesun
 16. **Nákup kreditů** použitelných v celé aplikaci (klientská i trenérská sekce). Příklad: klient s nejlevnějším balíčkem dokoupí jen jídelníček za kredity. Kredity se dají využít i v trenérské sekci. [P1, backend + platby + frontend, právní/daňové ověření]
    Návrh: kreditová účetní kniha (připsání/čerpání/expirace), katalog služeb s cenou v kreditech (jídelníček, konzultace, analýza techniky z videa, úprava plánu…), trenér dostane za provedenou službu podíl; nákup přes platební bránu (až bude), do té doby ruční připsání správcem v pilotu.
    Otevřené: hodnota kreditu, expirace, vratky, podíl trenéra, DPH (jednoúčelový vs. víceúčelový poukaz) – ověřit s účetní.
+
+## K. Vydání 0.39.0 (aktualizace.zip)
+Sestavuje `integrace/tools/build_update.sh <app> <verze> <zip>` z aktuální aplikace + složky `integrace/`. Obsahuje: Strava, výsledky a rekordy, návody, mapa míst, zrušení tréninku (API + stránka Týden), kredity (1 kr = 1 Kč, platnost 12 měsíců, propadají při smazání účtu), plovoucí menu „⋯“ s odkazy, patch zabezpečení aktualizace.php (klíč `update_key` volitelný). Rozhodnutí: podíl trenéra výchozí 70 % (nastavitelné), ceny služeb výchozí (nastavitelné).

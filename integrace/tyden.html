@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080a" />
+  <title>Týdenní trénink – FORMA</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/integrace.css">
+</head>
+<body>
+<main>
+  <a class="back" href="/app/plan">← Zpět na plán</a>
+  <h1>Týdenní trénink</h1>
+  <p class="lead" id="lead">Načítám…</p>
+  <div id="msg" role="status"></div>
+  <section class="card hidden" id="sum"></section>
+  <div id="days"></div>
+  <section class="card hidden" id="sheet">
+    <h2 id="sheet-title"></h2>
+    <div id="sheet-body"></div>
+    <div class="row"><button class="ghost" id="sheet-close">Zavřít</button></div>
+  </section>
+</main>
+<script src="/tyden.js"></script>
+</body>
+</html>
