@@ -65,7 +65,7 @@
   }
   function load() {
     return api('GET', '/plan').then(function (p) { week = p.current; if (!week) { $('lead').textContent = 'Zatím nemáš žádný týdenní plán. Vytvoříš ho v aplikaci v části Plán.'; $('days').innerHTML = ''; return; } render(); })
-      .catch(function (e) { say(e.message, true); });
+      .catch(function (e) { $('lead').textContent = ''; say(e.message, true); });
   }
   $('sheet-close').onclick = closeSheet;
   load();

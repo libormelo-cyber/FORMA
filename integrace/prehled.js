@@ -10,7 +10,7 @@
     .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Nepodařilo se načíst'); return j; }); })
     .then(function (d) {
       var s = d.summary;
-      $('lead').textContent = s.total ? 'Nahoře jsou ti, komu se vyplatí napsat jako prvním.' : 'Zatím nemáš žádné online klienty.';
+      $('lead').textContent = s.total ? 'Nahoře jsou klienti s bolestí, pak ti, komu se vyplatí napsat jako prvním.' : 'Zatím nemáš žádné online klienty.';
       $('sum').innerHTML = '<div class="st lost"><b>' + s.lost + '</b>vypadlo (14+ dní)</div><div class="st risk"><b>' + s.risk + '</b>v ohrožení</div><div class="st ok"><b>' + s.ok + '</b>v pohodě</div>';
       $('list').innerHTML = d.clients.map(function (c) {
         var line = c.status === 'private' ? 'Klient neposkytl zdravotní údaje.' : [
@@ -21,7 +21,8 @@
           c.food ? 'jí ø ' + c.food.avg_kcal + (c.food.target ? ' z ' + c.food.target : '') + ' kcal' : '',
           c.new_records ? '🏅 nový rekord' : ''
         ].filter(Boolean).join(' · ');
-        return '<a class="cl" href="/trener/klienti/' + c.id + '"><b>' + esc(c.name) + '</b><span class="st ' + c.status + '">' + TXT[c.status] + '</span><small>' + esc(line) + '</small></a>';
+        var al = (c.alerts || []).map(function (a) { return '<small class="al ' + a.type + '">' + (a.type === 'pain' ? '⚠️ ' : '• ') + esc(a.text) + '</small>'; }).join('');
+        return '<a class="cl" href="/trener/klienti/' + c.id + '"><b>' + esc(c.name) + '</b><span class="st ' + c.status + '">' + TXT[c.status] + '</span>' + al + '<small>' + esc(line) + '</small></a>';
       }).join('');
     })
     .catch(function (e) { $('lead').textContent = e.message; });

@@ -12,7 +12,7 @@
 
   function card(t, starter) {
     var tags = Object.keys(t.sports || {}).map(function (k) { return '<span>' + esc(SPN[k] || k) + ' ' + hm(t.sports[k]) + '</span>'; }).join('');
-    return '<div class="tp"><b>' + esc(t.name) + '</b><small>' + t.sessions.length + ' tréninků · ' + hm(t.minutes) + (t.note ? ' · ' + esc(t.note) : '') + '</small><div class="tags">' + tags + '</div>' +
+    return '<div class="tp"><b>' + esc(t.name) + '</b><small>' + t.sessions.length + ' ' + (t.sessions.length === 1 ? 'trénink' : t.sessions.length < 5 ? 'tréninky' : 'tréninků') + ' · ' + hm(t.minutes) + (t.note ? ' · ' + esc(t.note) : '') + '</small><div class="tags">' + tags + '</div>' +
       '<details><summary class="hint">Ukázat týden</summary><div class="wkd">' + t.sessions.map(function (s) { return '<b>' + DN[s.day] + '</b><span>' + esc(s.title) + ' · ' + hm(s.minutes || 0) + '</span>'; }).join('') + '</div></details>' +
       '<div class="acts">' + (starter ? '<button class="btn2" data-add="' + t.id + '">Přidat do mých</button><button class="btn2 alt" data-use="' + t.id + '">Použít u klienta</button>'
         : '<button class="btn2" data-use="' + t.id + '">Použít u klienta</button><button class="btn2 alt" data-ren="' + t.id + '">Přejmenovat</button><button class="btn2 del" data-del="' + t.id + '">Smazat</button>') + '</div></div>';

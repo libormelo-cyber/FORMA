@@ -111,3 +111,5 @@ label { display: block; font-size: 13px; color: var(--muted, #98a2ae); margin: 1
 .lbd .lbrow.me{outline:2px solid #c2370f}
 .lbd .rk{width:26px;font-weight:700}.lbd .nm{flex:1;font-weight:600}.lbd .vl{font-variant-numeric:tabular-nums}
 .join{display:flex;gap:8px;margin-top:8px}.join input{flex:1;min-width:0}
+
+.cl .al{display:block;font-weight:600;color:#a02b0b}.cl .al.pain{color:#b00020}

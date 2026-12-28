@@ -172,11 +172,23 @@ $router->get('/trainer/overview', function () {
             $f = one('SELECT COUNT(DISTINCT day) d, SUM(kcal) k FROM food_log WHERE user_id = ? AND day >= ?', [$uid, (new DateTimeImmutable('-6 days'))->format('Y-m-d')]);
             if ((int) $f['d'] >= 3) $food = ['avg_kcal' => (int) round($f['k'] / $f['d']), 'target' => food_targets($uid, food_day(null))['kcal'] ?? null, 'days' => (int) $f['d']];
         }
-        $out[] = ['id' => $uid, 'name' => $c['name'], 'status' => $status, 'days_since' => $days, 'week_minutes' => (int) $wk['minutes'], 'prev_week_minutes' => (int) $pw['minutes'],
+        // upozornění pro trenéra: bolest, chybějící plán na příští týden, nezhodnocený týden
+        $alerts = [];
+        $tz = new DateTimeZone(TZ_LOCAL);
+        $today = new DateTimeImmutable('today', $tz);
+        $pw0 = one('SELECT week_no, checkin, starts_on FROM plan_weeks WHERE user_id = ? ORDER BY week_no DESC LIMIT 1', [$uid]);
+        $pain = one("SELECT week_no FROM plan_weeks WHERE user_id = ? AND checkin IS NOT NULL AND checkin LIKE '%\"pain\":true%' AND starts_on >= ? ORDER BY week_no DESC LIMIT 1", [$uid, $today->modify('-28 days')->format('Y-m-d')]);
+        if ($pain) $alerts[] = ['type' => 'pain', 'text' => 'Hlásí bolest (týden ' . $pain['week_no'] . ')'];
+        if ($pw0) {
+            $nextMon = $today->modify('monday next week')->format('Y-m-d');
+            if (($pw0['starts_on'] ?? '') < $nextMon) $alerts[] = ['type' => 'no_plan', 'text' => 'Nemá naplánovaný příští týden'];
+            if (!$pw0['checkin'] && ($pw0['starts_on'] ?? '9') < $today->modify('-7 days')->format('Y-m-d')) $alerts[] = ['type' => 'no_review', 'text' => 'Nezhodnotil(a) týden ' . $pw0['week_no'] . ', stačí se mu připomenout'];
+        }
+        $out[] = ['alerts' => $alerts, 'id' => $uid, 'name' => $c['name'], 'status' => $status, 'days_since' => $days, 'week_minutes' => (int) $wk['minutes'], 'prev_week_minutes' => (int) $pw['minutes'],
             'week_workouts' => (int) $wk['workouts'], 'plan_pct' => $adh, 'streak_weeks' => $r['streak_weeks'], 'month_minutes' => $r['this_month']['minutes'],
             'month_change_pct' => $r['change_minutes_pct'], 'food' => $food, 'new_records' => count(array_filter($r['tips'], fn ($x) => strpos($x, 'Nový osobní rekord') === 0))];
     }
     $rank = ['lost' => 0, 'risk' => 1, 'new' => 2, 'ok' => 3, 'private' => 4];
-    usort($out, fn ($a, $b) => [$rank[$a['status']], $a['name']] <=> [$rank[$b['status']], $b['name']]);
+    usort($out, fn ($a, $b) => [(int) !(array_filter($a['alerts'] ?? [], fn ($x) => $x['type'] === 'pain')), $rank[$a['status']], $a['name']] <=> [(int) !(array_filter($b['alerts'] ?? [], fn ($x) => $x['type'] === 'pain')), $rank[$b['status']], $b['name']]);
     return ['clients' => $out, 'summary' => ['total' => count($out), 'lost' => count(array_filter($out, fn ($x) => $x['status'] === 'lost')), 'risk' => count(array_filter($out, fn ($x) => $x['status'] === 'risk')), 'ok' => count(array_filter($out, fn ($x) => $x['status'] === 'ok'))]];
 });
