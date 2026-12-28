@@ -14,7 +14,7 @@ for p in core.php privacy.php aktualizace.php zruseni-treninku htaccess-mapa; do
 done
 # nové soubory
 cp "$HERE"/api/routes/{strava,results,places,credits}.php "$W/api/routes/"
-cp "$HERE"/{propojeni,vysledky,mapa,kredity,tyden}.html "$HERE"/{propojeni,vysledky,mapa,kredity,tyden,forma-ext}.js "$HERE/integrace.css" "$W/"
+cp "$HERE"/{propojeni,vysledky,mapa,kredity,tyden}.html "$HERE"/{propojeni,vysledky,mapa,kredity,tyden,forma-ext}.js "$HERE/integrace.css" "$HERE/mapa.css" "$W/"
 mkdir -p "$W/vendor" && cp -r "$HERE/vendor/leaflet" "$W/vendor/"
 # čistě světlý vzhled: motiv se nedá přepnout na tmavý
 python3 - "$W" <<'PY'
@@ -42,7 +42,12 @@ find "$W/assets" -name "index-*.js" ! -name "$new" -delete
 grep -q forma-ext.js "$W/index.html" || sed -i 's#<script src="/unread.js" defer></script>#<script src="/unread.js" defer></script>\n    <script src="/forma-ext.js" defer></script>#' "$W/index.html"
 # nová verze + nová zásoba service workeru (klienti si načtou nové soubory)
 echo -n "$VER" > "$W/version.txt"
-n=$(grep -o "forma-v[0-9]*" "$W/sw.js" | head -1 | tr -dc 0-9); sed -i "s/forma-v$n/forma-v$((n+1))/" "$W/sw.js"
+sed -i -E "s/forma-v[0-9]+(-[A-Za-z0-9.]+)?/forma-v$(echo "$VER" | tr -c "A-Za-z0-9\n" "-")/" "$W/sw.js"   # každé vydání má vlastní název mezipaměti, aby se staré soubory nikdy nedržely
+sed -i "s#/forma-ext.js\"#/forma-ext.js?v=$VER\"#" "$W/index.html"
+# .js a .css se v prohlížeči drží celý rok (.htaccess), proto mají naše soubory v odkazech číslo vydání, jinak by telefon vozil staré
+for f in "$W"/{propojeni,vysledky,mapa,kredity,tyden,index}.html; do
+  sed -i -E "s#(src|href)=\"/(propojeni|vysledky|mapa|kredity|tyden|integrace|forma-ext|theme)\.(js|css)\"#\1=\"/\2.\3?v=$VER\"#g" "$f"
+done
 # kontrola syntaxe všech PHP
 find "$W" -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null
 rm -f "$OUT"; (cd "$W" && zip -qr "$OUT" .)

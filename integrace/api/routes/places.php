@@ -39,6 +39,56 @@ function places_tables(): void {
     $ok = true;
 }
 
+// Jedna kategorie = jeden dotaz; "typ" jde do places.type, "skóre" určuje pořadí v „Nejlepší místa“
+const PLACE_OSM_CATS = [
+    ['gym',         '[leisure=fitness_centre][name]', 0],
+    ['studio',      '[leisure=sports_hall][name]', 0],
+    ['yoga',        '[sport=yoga][name]', 0],
+    ['athletics',   '[leisure=track][sport~"athletics|running"]', 3],
+    ['athletics',   '[leisure=stadium][sport=athletics][name]', 3],
+    ['pool_indoor', '[leisure=swimming_pool][indoor=yes][name]', 0],
+    ['pool_indoor', '[leisure=sports_centre][sport=swimming][name]', 0],
+    ['pool_outdoor','[leisure=swimming_pool][indoor!=yes][access!~"private|no"][name]', 0],
+    ['swim_natural','[leisure=swimming_area][name]', 1],
+    ['swim_natural','[leisure=bathing_place][name]', 1],
+    ['swim_natural','[natural=beach][name]', 0],
+    ['run_spot',    '[leisure=park][name][wikidata]', 4],
+    ['bike_spot',   '[route=bicycle][network~"ncn|rcn"][name]', 3],
+];
+
+function osm_overpass(string $filter): array {
+    $q = '[out:json][timeout:120];area["ISO3166-1"="CZ"]->.cz;(nwr' . $filter . '(area.cz););out center tags 20000;';
+    $ch = curl_init('https://overpass-api.de/api/interpreter');
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_POSTFIELDS => ['data' => $q], CURLOPT_TIMEOUT => 150, CURLOPT_USERAGENT => 'FORMA-import/1.0']);
+    $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    $j = is_string($raw) ? json_decode($raw, true) : null;
+    if ($code !== 200 || !is_array($j)) throw new RuntimeException("Overpass HTTP $code");
+    return $j['elements'] ?? [];
+}
+
+function osm_save(string $type, array $e, int $score): bool {
+    $t = $e['tags'] ?? [];
+    $lat = $e['lat'] ?? $e['center']['lat'] ?? null; $lon = $e['lon'] ?? $e['center']['lon'] ?? null;
+    $name = trim((string) ($t['name'] ?? ''));
+    if ($lat === null || $lon === null || $name === '') return false;
+    $addr = trim(($t['addr:street'] ?? '') . ' ' . ($t['addr:housenumber'] ?? $t['addr:conscriptionnumber'] ?? ''));
+    $free = null;
+    if (isset($t['fee'])) $free = $t['fee'] === 'no' ? 1 : ($t['fee'] === 'yes' ? 0 : null);
+    $tags = array_intersect_key($t, array_flip(['sport', 'leisure', 'opening_hours', 'access', 'fee', 'network', 'ref', 'operator', 'wikidata', 'surface', 'lit']));
+    $sid = ($e['type'] ?? 'n')[0] . ($e['id'] ?? 0);
+    q("INSERT INTO places (type, name, lat, lon, city, address, website, phone, opening, source, source_id, tags, free_entry, score)
+       VALUES (?,?,?,?,?,?,?,?,?, 'osm', ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE type = VALUES(type), name = VALUES(name), lat = VALUES(lat), lon = VALUES(lon), city = COALESCE(VALUES(city), city), address = COALESCE(VALUES(address), address),
+         website = COALESCE(VALUES(website), website), phone = COALESCE(VALUES(phone), phone), opening = COALESCE(VALUES(opening), opening), tags = VALUES(tags),
+         free_entry = COALESCE(free_entry, VALUES(free_entry)), score = GREATEST(score, VALUES(score))",
+        [$type, mb_substr($name, 0, 160), round((float) $lat, 6), round((float) $lon, 6),
+         mb_substr((string) ($t['addr:city'] ?? $t['addr:place'] ?? ''), 0, 80) ?: null, mb_substr($addr, 0, 200) ?: null,
+         mb_substr((string) ($t['website'] ?? $t['contact:website'] ?? ''), 0, 200) ?: null, mb_substr((string) ($t['phone'] ?? $t['contact:phone'] ?? ''), 0, 40) ?: null,
+         mb_substr((string) ($t['opening_hours'] ?? ''), 0, 200) ?: null, $sid, json_encode($tags, JSON_UNESCAPED_UNICODE), $free, $score]);
+    return true;
+}
+
+
 function place_public(array $p): array {
     return ['id' => (int) $p['id'], 'type' => $p['type'], 'type_label' => PLACE_TYPES[$p['type']] ?? $p['type'], 'name' => $p['name'],
         'lat' => (float) $p['lat'], 'lon' => (float) $p['lon'], 'city' => $p['city'], 'address' => $p['address'], 'website' => $p['website'], 'phone' => $p['phone'], 'opening' => $p['opening'],
@@ -86,8 +136,10 @@ $router->get('/places/best', function () {
 
 // Klíč k mapovým podkladům (Mapy.cz) pro stránku s mapou; klíč se v Mapy.cz omezuje na doménu aplikace
 $router->get('/places/config', function () {
-    auth();
-    return ['mapy_key' => (string) (CONFIG['mapy_api_key'] ?? ''), 'types' => PLACE_TYPES, 'water_quality' => WATER_QUALITY];
+    $u = auth();
+    places_tables();
+    return ['mapy_key' => (string) (CONFIG['mapy_api_key'] ?? ''), 'types' => PLACE_TYPES, 'water_quality' => WATER_QUALITY,
+        'total' => (int) one("SELECT COUNT(*) n FROM places WHERE status = 'active'")['n'], 'is_admin' => is_admin($u)];
 });
 
 $router->get('/places/{id}', function ($p) {
@@ -185,4 +237,18 @@ $router->patch('/admin/places/{id}', function ($p) {
     if (!$sets) fail(422, 'Není co měnit');
     q('UPDATE places SET ' . implode(', ', $sets) . ' WHERE id = ?', array_merge($par, [$p['id']]));
     return place_public(one('SELECT * FROM places WHERE id = ?', [$p['id']]) ?? fail(404, 'Místo nenalezeno'));
+});
+
+// Správce načte místa z OpenStreetMap přímo v aplikaci. Jeden krok = jedna kategorie (volá se postupně step 0, 1, 2 …).
+$router->post('/admin/places/import', function () {
+    auth('admin');
+    places_tables();
+    @set_time_limit(180);
+    $step = (int) input('step', 0); $total = count(PLACE_OSM_CATS);
+    if ($step < 0 || $step >= $total) fail(422, 'Neplatný krok');
+    [$type, $filter, $score] = PLACE_OSM_CATS[$step];
+    try { $els = osm_overpass($filter); } catch (Throwable $e) { fail(502, 'OpenStreetMap teď neodpovídá (' . $e->getMessage() . '). Zkus to za chvíli.'); }
+    $n = 0; foreach ($els as $e) if (osm_save($type, $e, (int) $score)) $n++;
+    return ['step' => $step, 'total' => $total, 'saved' => $n, 'label' => PLACE_TYPES[$type], 'done' => $step + 1 >= $total,
+        'places' => (int) one("SELECT COUNT(*) n FROM places WHERE status = 'active'")['n']];
 });

@@ -59,7 +59,8 @@
   }
 
 
-  function isAdmin() { try { var m = JSON.parse(localStorage.getItem('forma_me') || 'null'); return !!(m && (m.is_admin || m.role === 'admin')); } catch (e) { return false; } }
+  var admin = false;
+  function isAdmin() { return admin; }
   function copyable() {
     [].forEach.call(document.querySelectorAll('#admin-strava .copy'), function (el) {
       var val = el.getAttribute('data-copy') || el.querySelector('b').textContent;
@@ -104,5 +105,5 @@
     chyba: ['Propojení se nepovedlo, zkus to znovu.', true]
   };
   if (q && texts[q]) say(texts[q][0], texts[q][1]);
-  load(); adminLoad();
+  fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { admin = !!(j && j.user && j.user.is_admin); }, function () {}).then(function () { load(); adminLoad(); });
 })();

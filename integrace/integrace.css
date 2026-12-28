@@ -1,6 +1,6 @@
 /* FORMA – společné styly doplňkových stránek (Propojení, Výsledky, Mapa). Barvy bere z theme.css, takže funguje v tmavém i světlém režimu. */
 body { margin: 0; background: var(--bg, #07080a); color: var(--text, #f5f7f8); font-family: "FORMA Text", system-ui, sans-serif; }
-main { max-width: 640px; margin: 0 auto; padding: 20px 16px calc(40px + env(safe-area-inset-bottom)); }
+main { max-width: 640px; margin: 0 auto; padding: 0 16px calc(40px + env(safe-area-inset-bottom)); }
 h1 { font-size: 24px; margin: 8px 0 4px; }
 .lead { color: var(--muted, #98a2ae); margin: 0 0 18px; line-height: 1.45; }
 .hint { color: var(--muted, #98a2ae); font-size: 13px; margin: 0 0 10px; line-height: 1.4; }
@@ -15,7 +15,8 @@ button, a.btn { display: inline-block; min-height: 44px; padding: 0 18px; border
 .ghost { background: var(--surface-3, #252a32); color: var(--text, #f5f7f8); }
 .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 a { color: var(--accent, #c8ff2e); }
-.back { display: inline-block; margin-bottom: 8px; font-size: 14px; }
+/* pevný pruh „Zpět“: stránky běží v aplikaci bez tlačítka prohlížeče, zpět se musí dát vždy */
+.back { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 6px; margin: 0 -16px 10px; padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; font-size: 16px; font-weight: 700; background: var(--bg, #f5f2ec); border-bottom: 1px solid var(--line, rgba(0,0,0,.08)); text-decoration: none; color: var(--accent, #c8421a); }
 .hidden { display: none; }
 ol, ul.steps { color: var(--muted, #98a2ae); font-size: 14px; line-height: 1.6; padding-left: 20px; margin: 6px 0; }
 ol b, ul.steps b { color: var(--text, #f5f7f8); }

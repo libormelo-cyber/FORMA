@@ -34,7 +34,7 @@
       ['Zrušení tréninku', 'V plánu klepni na trénink a zvol „Zrušit trénink“. Řekneš proč a trenér to uvidí. Jde to vrátit zpět.', '/app/plan', 'Otevřít plán'],
       ['Hodinky a Strava', 'Tréninky z Garminu, Apple Watch a dalších hodinek se ukládají samy. Návod krok za krokem tam najdeš.', '/propojeni.html', 'Propojit'],
       ['Výsledky a rekordy', 'Přehledné grafy, vývoj po týdnech a tvoje nejlepší časy.', '/vysledky.html', 'Zobrazit výsledky'],
-      ['Mapa míst', 'Posilovny, bazény, koupání v přírodě, místa k běhu a pro kolo po celé ČR, s cenami a hodnocením.', '/mapa.html', 'Otevřít mapu'],
+      ['Nová mapa míst', 'Celá obrazovka, filtry nahoře, nejlepší místa u tebe. Posilovny, bazény, koupání a místa pro běh a kolo po celé ČR.', '/mapa.html', 'Otevřít mapu'],
       ['Kredity', 'Dokup si jen to, co potřebuješ, třeba jídelníček nebo konzultaci s trenérem.', '/kredity.html', 'Zobrazit kredity'],
       ['Světlý vzhled', 'Aplikace je teď celá ve světlém, přehledném vzhledu.', null, null]
     ],
@@ -46,7 +46,17 @@
       ['Světlý vzhled', 'Aplikace je teď celá ve světlém vzhledu.', null, null]
     ]
   };
-  function role() { try { var m = JSON.parse(localStorage.getItem('forma_me') || 'null'); return m && (m.role === 'trainer' || m.role === 'admin') ? 'trainer' : 'client'; } catch (e) { return 'client'; } }
+  // Role přihlášeného: appka ji do paměti prohlížeče neukládá, proto se zjistí jednou z /api/me a drží se do konce relace.
+  function role() { try { return sessionStorage.getItem('forma_role') || 'client'; } catch (e) { return 'client'; } }
+  function loadRole(cb) {
+    var t = token(); if (!t) return cb();
+    var have = null; try { have = sessionStorage.getItem('forma_role_for'); } catch (e) {}
+    if (have === t.slice(0, 12)) return cb();
+    fetch('/api/me', { headers: { Authorization: 'Bearer ' + t } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (j && j.user) { try { sessionStorage.setItem('forma_role', (j.user.role === 'trainer' || j.user.is_admin) ? 'trainer' : 'client'); sessionStorage.setItem('forma_role_for', t.slice(0, 12)); } catch (e) {} }
+      cb();
+    }, cb);
+  }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function showNews(version, force) {
     if (document.getElementById('forma-news')) return;
@@ -72,11 +82,12 @@
   function newsCheck() {
     if (newsDone || !wanted()) return;
     newsDone = true;
-    version(function (v) {
+    loadRole(function () { version(function (v) {
       var seen = null; try { seen = localStorage.getItem('forma_whatsnew'); } catch (e) {}
       if (v && seen !== v) setTimeout(function () { if (wanted()) showNews(v, false); }, 1500);
-    });
+    }); });
   }
   setInterval(newsCheck, 1200);
+  loadRole(function () {});
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync); else sync();
 })();

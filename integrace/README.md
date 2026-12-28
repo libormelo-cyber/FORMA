@@ -57,3 +57,9 @@ Správce otevře Profil → Propojit hodinky a Stravu → karta „Nastavení St
 - **Podmínky Strava API**: nová aplikace smí zpočátku obsloužit jen malý počet sportovců; pro víc uživatelů je potřeba o navýšení požádat. Ověř také omezení použití dat (zejména pro AI). Do zásad ochrany údajů doplň Stravu jako příjemce/zdroj dat.
 - Odkaz na `/propojeni.html` zatím v aplikaci není (frontend je zkompilovaný). Dočasně ho dej klientům přímo, nebo ho doplníme do menu ve zdrojovém kódu.
 - Apple Zdraví a Kalorické tabulky: na stránce jsou jako „připravujeme“.
+
+## Mapa míst: naplnění daty
+Správce otevře mapu (Profil → Mapa míst). Je-li prázdná, ukáže se tlačítko „Načíst místa z OpenStreetMap“, které data stáhne v 13 krocích přímo z aplikace (nic nespouští přes příkazový řádek). Podklad mapy: Mapy.cz, je-li v config.php `mapy_api_key` a funguje, jinak OpenStreetMap.
+
+## Cache prohlížeče
+`.htaccess` drží .js a .css celý rok. Naše soubory proto mají v odkazech `?v=<vydání>` a service worker má pro každé vydání vlastní název mezipaměti, takže se po aktualizaci načtou vždy nové.
