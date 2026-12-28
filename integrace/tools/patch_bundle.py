@@ -80,6 +80,27 @@ cancel_comp = ('function __CancelSess({s:e,week:t,onChange:a,onClose:s}){const l
   'n.jsx("button",{type:"button",className:"btn ghost block sm",onClick:()=>i(!0),children:"Zrušit trénink (ne jen přesunout)"})}\n')
 once('function __DropComp(', cancel_comp + 'function __DropComp(', 'definice zrušení')
 
+
+# 6) knihovna cviků: vysvětlení svalů a doplňující informace v detailu cviku
+import json as _json
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from cviky_obsah import SVALY, CVIKY
+_sv = {k: {'n': v[0], 'd': v[1], 't': v[2]} for k, v in SVALY.items()}
+_cv = {k: dict(zip(['why', 'easy', 'hard', 'br', 'tip'], v)) for k, v in CVIKY.items()}
+exinfo = ('const __SVALY=' + _json.dumps(_sv, ensure_ascii=False) + ',__CVIKY=' + _json.dumps(_cv, ensure_ascii=False) + ';'
+  'function __ExInfo({e:e,p:a,s:l}){const c=__CVIKY[e.id],m=[...a,...l].filter((k,i,r)=>r.indexOf(k)===i&&__SVALY[k]),h=(t,o,ch)=>n.jsx(t,{...o,children:ch});'
+  'if(!c&&!m.length)return null;'
+  'return h("div",{className:"stack"},[c&&h("div",{className:"card stack",style:{gap:8},key:"c"},['
+  'h("p",{className:"eyebrow",key:1},"Proč tento cvik"),h("p",{className:"small",key:2},c.why),'
+  'h("p",{className:"small",key:3},[h("b",{key:1},"Dýchání: "),c.br]),'
+  'h("p",{className:"small",key:4},[h("b",{key:1},"Lehčí: "),c.easy]),h("p",{className:"small",key:5},[h("b",{key:1},"Těžší: "),c.hard]),'
+  'h("p",{className:"small",style:{background:"var(--bg)",borderRadius:12,padding:"8px 10px",margin:0},key:6},[h("b",{key:1},"Tip: "),c.tip])]),'
+  'm.length>0&&h("div",{className:"card stack",style:{gap:8},key:"m"},[h("p",{className:"eyebrow",key:"e"},"Co tyto svaly dělají"),'
+  '...m.map(k=>h("details",{key:k,style:{borderTop:"1px solid rgba(0,0,0,.08)",paddingTop:6}},[h("summary",{style:{cursor:"pointer",fontWeight:600},key:1},__SVALY[k].n+(a.includes(k)?" · hlavní":" · pomocný")),h("p",{className:"small",style:{margin:"6px 0 2px"},key:2},__SVALY[k].d),h("p",{className:"tiny muted",key:3},__SVALY[k].t)]))])])}\n')
+once('n.jsxs("div",{className:"stack",children:[n.jsx("h3",{children:"Provedení"})',
+     'n.jsx(__ExInfo,{e:e,p:a,s:l}),n.jsxs("div",{className:"stack",children:[n.jsx("h3",{children:"Provedení"})', 'detail cviku')
+once('function __DropComp(', exinfo + 'function __DropComp(', 'definice ExInfo')
+
 new_name = 'index-' + hashlib.sha1(s.encode()).hexdigest()[:8] + '.js'
 (root / 'assets' / new_name).write_text(s, encoding='utf-8')
 (root / 'index.html').write_text(index.replace(old_name, new_name), encoding='utf-8')
