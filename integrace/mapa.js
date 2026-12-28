@@ -83,18 +83,22 @@
     var st = $('impst'); if (!st) { setSheet('<h2>Načítám místa</h2><div id="impst"></div>'); st = $('impst'); }
     var b = $('doimport'); if (b) b.disabled = true;
     st.innerHTML = '<div class="prog"><div id="pb"></div></div><p class="sub" id="pt">Začínám…</p>';
-    var total = 30, step = 0, sums = {};
+    var total = 31, step = 0, sums = {}, fails = 0;
+    try { var sv = +localStorage.getItem('forma_imp_step') || 0; if (sv > 0 && sv < total) { step = sv; st.insertAdjacentHTML('afterbegin', '<p class="sub">Pokračuji od kroku ' + (sv + 1) + ' (předchozí už je stažené).</p>'); } } catch (e) {}
     (function next() {
       $('pt').textContent = 'Načítám… (' + (step + 1) + ' z ' + total + ')';
       api('POST', '/admin/places/import', { step: step }).then(function (r) {
-        total = r.total; step = r.step + 1; $('pb').style.width = Math.round(step / total * 100) + '%'; $('pt').textContent = r.label + ': ' + r.saved + ' míst (' + step + ' z ' + total + ')';
+        fails = 0; total = r.total; step = r.step + 1; try { localStorage.setItem('forma_imp_step', r.done ? '0' : String(step)); } catch (e) {} $('pb').style.width = Math.round(step / total * 100) + '%'; $('pt').textContent = r.label + ': ' + r.saved + ' míst (' + step + ' z ' + total + ')';
         sums[r.label] = (sums[r.label] || 0) + r.saved;
         if (r.done) {
           cfg.total = r.places; query();
           setSheet('<h2>Hotovo, v mapě je ' + r.places + ' míst</h2><p class="sub">Z OpenStreetMap se načetlo:</p><dl class="kv">' + Object.keys(sums).map(function (k) { return '<dt>' + esc(k) + '</dt><dd>' + sums[k] + '</dd>'; }).join('') + '</dl><p class="sub">Co v OpenStreetMap chybí, můžou doplnit uživatelé tlačítkem „Přidat místo“.</p><div class="acts"><button class="main" id="close">Zpět na mapu</button></div>');
           $('close').onclick = home;
         } else next();
-      }, function (e) { $('pt').textContent = e.message; $('pt').style.color = '#b3261e'; st.insertAdjacentHTML('beforeend', '<div class="acts"><button class="main" id="retry">Zkusit znovu od tohoto kroku</button></div>'); $('retry').onclick = function () { $('retry').remove(); $('pt').style.color = ''; next(); }; });
+      }, function (e) {
+        if (++fails <= 6) { $('pt').textContent = 'Server OpenStreetMap je vytížený, zkouším znovu (' + fails + ' z 6)…'; setTimeout(next, 6000); return; }
+        $('pt').textContent = e.message; $('pt').style.color = '#b3261e'; st.insertAdjacentHTML('beforeend', '<div class="acts"><button class="main" id="retry">Zkusit znovu od tohoto kroku</button></div>'); $('retry').onclick = function () { $('retry').remove(); $('pt').style.color = ''; fails = 0; next(); };
+      });
     })();
   }
 

@@ -75,16 +75,16 @@ const PLACE_OSM_CATS = [
 ];
 
 function osm_overpass(string $filter): array {
-    $q = '[out:json][timeout:120];area["ISO3166-1"="CZ"]->.cz;(nwr' . $filter . '(area.cz););out center tags 20000;';
+    $q = '[out:json][timeout:50];area["ISO3166-1"="CZ"]->.cz;(nwr' . $filter . '(area.cz););out center tags 20000;';
     $last = 0;
-    // Overpass chce data jako application/x-www-form-urlencoded (pole by se poslalo jako multipart a skončilo chybou 400); když jeden server neodpoví, zkusí se další
-    foreach (['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'] as $url) {
+    // Overpass chce data jako application/x-www-form-urlencoded; když jeden veřejný server nestíhá (504), zkusí se další
+    foreach (['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'] as $url) {
         $ch = curl_init($url);
         curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['data' => $q]),
-            CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded', 'Accept: application/json'], CURLOPT_TIMEOUT => 150, CURLOPT_USERAGENT => 'FORMA-import/1.0']);
+            CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded', 'Accept: application/json'], CURLOPT_TIMEOUT => 40, CURLOPT_CONNECTTIMEOUT => 6, CURLOPT_USERAGENT => 'FORMA-import/1.0']);
         $raw = curl_exec($ch); $last = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
         $j = is_string($raw) ? json_decode($raw, true) : null;
-        if ($last === 200 && is_array($j)) return $j['elements'] ?? [];
+        if ($last === 200 && is_array($j) && !isset($j['remark'])) return $j['elements'] ?? [];
     }
     throw new RuntimeException("Overpass HTTP $last");
 }
