@@ -2,7 +2,7 @@
    Nezasahuje do zkompilované aplikace, jen se přidá na konec stránky. Tlačítko vidí trenéři a správce (klienti mají stejné odkazy v Profilu); okno „Co je nového“ vidí všichni. */
 (function () {
   'use strict';
-  var LINKS = [['/tyden.html', 'Týdenní trénink'], ['/vysledky.html', 'Výsledky a rekordy'], ['/propojeni.html', 'Propojení hodinek'], ['/mapa.html', 'Mapa míst'], ['/jidelnicek.html', 'Výživa'], ['/prehled.html', 'Přehled klientů'], ['/sablony.html', 'Šablony plánů'], ['/kredity.html', 'Kredity']];
+  var LINKS = [['/tyden.html', 'Týdenní trénink'], ['/vysledky.html', 'Výsledky a rekordy'], ['/propojeni.html', 'Propojení hodinek'], ['/mapa.html', 'Mapa míst'], ['/jidelnicek.html', 'Výživa'], ['/prehled.html', 'Přehled klientů'], ['/sablony.html', 'Šablony plánů'], ['/vyzvy.html', 'Výzvy'], ['/kredity.html', 'Kredity']];
   var root = null;
   function token() { try { return localStorage.getItem('forma_token'); } catch (e) { return null; } }
   function wanted() { return !!token() && /^\/(app|trener|admin)(\/|$)/.test(location.pathname); }
@@ -41,6 +41,7 @@
       ['Světlý vzhled', 'Aplikace je teď celá ve světlém, přehledném vzhledu.', null, null]
     ],
     trainer: [
+      ['Výzvy s ostatními', 'Trenér vypíše výzvu, přidáš se pod přezdívkou a vidíš žebříček svých kolegů.', '/vyzvy.html', 'Otevřít výzvy'],
       ['Šablony plánů', 'Ulož si osvědčený týden a vlož ho klientovi na pár klepnutí, i pro více sportů najednou.', '/sablony.html', 'Otevřít šablony'],
       ['Přehled klientů', 'Kdo cvičí, kdo vypadává a komu napsat jako prvnímu. Nahoře jsou ti, kdo to nejvíc potřebují.', '/prehled.html', 'Otevřít přehled'],
       ['Objednávky za kredity', 'Klienti si u tebe mohou objednat služby za kredity. Splněné označ jako hotové a podíl se ti připíše.', '/kredity.html', 'Zobrazit objednávky'],

@@ -104,3 +104,10 @@ label { display: block; font-size: 13px; color: var(--muted, #98a2ae); margin: 1
 .modal label { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; } .modal select, .modal input[type=text], .modal textarea { width: 100%; padding: 12px; border: 1px solid var(--border, #e4ddd0); border-radius: 12px; font: inherit; }
 .mac .track { height: 8px; border-radius: 4px; background: #ece6da; overflow: hidden; } .mac .fill { height: 100%; background: #c2370f; border-radius: 4px; }
 @media (max-width: 520px) { .row3 { grid-template-columns: 1fr 1fr; } }
+
+/* výzvy mezi klienty */
+.lbd .lbrow{position:relative;display:flex;gap:8px;align-items:center;padding:8px 10px;margin:4px 0;border-radius:12px;background:var(--bg,#f5f2ec);overflow:hidden}
+.lbd .lbrow i{position:absolute;left:0;bottom:0;height:3px;background:#c2370f;opacity:.55}
+.lbd .lbrow.me{outline:2px solid #c2370f}
+.lbd .rk{width:26px;font-weight:700}.lbd .nm{flex:1;font-weight:600}.lbd .vl{font-variant-numeric:tabular-nums}
+.join{display:flex;gap:8px;margin-top:8px}.join input{flex:1;min-width:0}

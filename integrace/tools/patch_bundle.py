@@ -30,6 +30,7 @@ rows = ('n.jsx(__MenuRow,{icon:js,title:"Výsledky a rekordy",sub:"Grafy, nejlep
         'n.jsx(__MenuRow,{icon:Ai,title:"Propojit hodinky a Stravu",sub:"Tréninky z hodinek samy v aplikaci",to:"/propojeni.html?v=' + version + '"}),'
         'n.jsx(__MenuRow,{icon:Va,title:"Mapa míst",sub:"Posilovny, bazény, místa k běhu a kolu",to:"/mapa.html?v=' + version + '"}),'
         'n.jsx(__MenuRow,{icon:Va,title:"Výživa",sub:"Cíl kalorií podle plánu, deník jídla a pití",to:"/jidelnicek.html?v=' + version + '"}),'
+        'n.jsx(__MenuRow,{icon:Va,title:"Výzvy s ostatními",sub:"Soutěž s klienty svého trenéra, dobrovolně",to:"/vyzvy.html?v=' + version + '"}),'
         'n.jsx(__MenuRow,{icon:dx,title:"Kredity",sub:"Dokup jídelníček a další služby",to:"/kredity.html?v=' + version + '"}),'
         'n.jsx(__MenuRow,{icon:Rf,title:"Co je nového",sub:"Novinky v aplikaci",onClick:()=>window.formaWhatsNew&&window.formaWhatsNew.show(!0)}),')
 once('to:"/app/profil/mereni"}),', 'to:"/app/profil/mereni"}),' + rows, 'profil: menu')
@@ -49,6 +50,7 @@ once('to:"/admin/nastaveni?sekce=mapy"}),n.jsx(__Line,{icon:Un,title:"Upozorněn
 once('n.jsx(j,{icon:Rf,title:"Průvodce zónou trenéra",onClick:()=>{qu(e.team?"team":"external"),a("/trener")}}),',
      'n.jsx(j,{icon:Va,title:"Přehled klientů – kdo vypadává",onClick:()=>{location.href="/prehled.html?v=' + version + '"}}),'
      'n.jsx(j,{icon:Va,title:"Šablony plánů",onClick:()=>{location.href="/sablony.html?v=' + version + '"}}),'
+     'n.jsx(j,{icon:Va,title:"Výzvy pro klienty",onClick:()=>{location.href="/vyzvy.html?v=' + version + '"}}),'
      'n.jsx(j,{icon:dx,title:"Kredity a objednávky",onClick:()=>{location.href="/kredity.html?v=' + version + '"}}),'
      'n.jsx(j,{icon:Va,title:"Mapa míst",onClick:()=>{location.href="/mapa.html?v=' + version + '"}}),'
      'n.jsx(j,{icon:Rf,title:"Co je nového",onClick:()=>window.formaWhatsNew&&window.formaWhatsNew.show(!0)}),'
