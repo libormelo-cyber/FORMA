@@ -21,15 +21,15 @@ def once(old, new, label):
 
 # 1) řádek menu umí odkaz na samostatnou stránku (.html)
 once('return l?n.jsx(K,{to:l,className:"fm-mr",children:c}):',
-     'return l?(String(l).endsWith(".html")?n.jsx("a",{href:l,className:"fm-mr",children:c}):n.jsx(K,{to:l,className:"fm-mr",children:c})):',
+     'return l?(String(l).includes(".html")?n.jsx("a",{href:l,className:"fm-mr",children:c}):n.jsx(K,{to:l,className:"fm-mr",children:c})):',
      'řádek menu')
 
 # 2) Profil: nové položky
-rows = ('n.jsx(__MenuRow,{icon:js,title:"Výsledky a rekordy",sub:"Grafy, nejlepší časy, vývoj",to:"/vysledky.html"}),'
-        'n.jsx(__MenuRow,{icon:Va,title:"Týdenní trénink přehledně",sub:"Přesunout nebo zrušit trénink",to:"/tyden.html"}),'
-        'n.jsx(__MenuRow,{icon:Ai,title:"Propojit hodinky a Stravu",sub:"Tréninky z hodinek samy v aplikaci",to:"/propojeni.html"}),'
-        'n.jsx(__MenuRow,{icon:Va,title:"Mapa míst",sub:"Posilovny, bazény, místa k běhu a kolu",to:"/mapa.html"}),'
-        'n.jsx(__MenuRow,{icon:dx,title:"Kredity",sub:"Dokup jídelníček a další služby",to:"/kredity.html"}),'
+rows = ('n.jsx(__MenuRow,{icon:js,title:"Výsledky a rekordy",sub:"Grafy, nejlepší časy, vývoj",to:"/vysledky.html?v=' + version + '"}),'
+        'n.jsx(__MenuRow,{icon:Va,title:"Týdenní trénink přehledně",sub:"Přesunout nebo zrušit trénink",to:"/tyden.html?v=' + version + '"}),'
+        'n.jsx(__MenuRow,{icon:Ai,title:"Propojit hodinky a Stravu",sub:"Tréninky z hodinek samy v aplikaci",to:"/propojeni.html?v=' + version + '"}),'
+        'n.jsx(__MenuRow,{icon:Va,title:"Mapa míst",sub:"Posilovny, bazény, místa k běhu a kolu",to:"/mapa.html?v=' + version + '"}),'
+        'n.jsx(__MenuRow,{icon:dx,title:"Kredity",sub:"Dokup jídelníček a další služby",to:"/kredity.html?v=' + version + '"}),'
         'n.jsx(__MenuRow,{icon:Rf,title:"Co je nového",sub:"Novinky v aplikaci",onClick:()=>window.formaWhatsNew&&window.formaWhatsNew.show(!0)}),')
 once('to:"/app/profil/mereni"}),', 'to:"/app/profil/mereni"}),' + rows, 'profil: menu')
 if '"0.38.0-12160734"' not in s: sys.exit('Číslo verze se v balíku nenašlo')

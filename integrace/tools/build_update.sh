@@ -44,6 +44,18 @@ grep -q forma-ext.js "$W/index.html" || sed -i 's#<script src="/unread.js" defer
 echo -n "$VER" > "$W/version.txt"
 sed -i -E "s/forma-v[0-9]+(-[A-Za-z0-9.]+)?/forma-v$(echo "$VER" | tr -c "A-Za-z0-9\n" "-")/" "$W/sw.js"   # každé vydání má vlastní název mezipaměti, aby se staré soubory nikdy nedržely
 sed -i "s#/forma-ext.js\"#/forma-ext.js?v=$VER\"#" "$W/index.html"
+# naše nezahashované stránky a skripty se nesmí držet v mezipaměti (jinak telefon ukazuje starou verzi)
+python3 - "$W" "$VER" <<'PY'
+import sys, pathlib
+w = pathlib.Path(sys.argv[1]); ver = sys.argv[2]
+h = (w/'.htaccess').read_text(encoding='utf-8')
+old = '(index\\.html|sw\\.js|version\\.txt|\\.php)$'
+assert old in h, '.htaccess se změnil'
+h = h.replace(old, '(index\\.html|sw\\.js|version\\.txt|\\.php|(propojeni|vysledky|mapa|kredity|tyden|forma-ext)\\.(html|js|css)|integrace\\.css)$')
+(w/'.htaccess').write_text(h, encoding='utf-8')
+f = w/'forma-ext.js'; t = f.read_text(encoding='utf-8')
+f.write_text(t.replace(".html'", ".html?v=" + ver + "'"), encoding='utf-8')
+PY
 # .js a .css se v prohlížeči drží celý rok (.htaccess), proto mají naše soubory v odkazech číslo vydání, jinak by telefon vozil staré
 for f in "$W"/{propojeni,vysledky,mapa,kredity,tyden,index}.html; do
   sed -i -E "s#(src|href)=\"/(propojeni|vysledky|mapa|kredity|tyden|integrace|forma-ext|theme)\.(js|css)\"#\1=\"/\2.\3?v=$VER\"#g" "$f"
