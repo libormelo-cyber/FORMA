@@ -23,3 +23,15 @@ Stav: sbíráme, nic se zatím nevydává.
 ## E. Vzhled a platforma
 8. **Kompletně přepsat vzhled na světlý režim.** [P2, frontend]
 9. **Nativní aplikace** – začít řešit (rozhodnutí: PWA wrapper vs. nativní, App Store/Google Play, push, Apple Health). [P3, strategie]
+
+## F. Doplnění (2. dávka)
+10. **Automatický přenos z hodinek**: po tréninku hodinky samy pošlou data do FORMY (stejný princip jako Strava). [P1, backend] – viz bod 5, řešení přes Garmin partnerské API (schválení) nebo přes Strava API jako prostředníka.
+11. **Karta klienta + zdravotní omezení**: dotazník a soubor klienta; událost typu zlomená noha musí trenér vidět; důležité poznámky a omezení u klienta; **generátor plánu a návrhy cviků s omezeními počítají** (nedávat cviky, které klient nezvládne). [P1, backend + frontend]
+12. **Přehlednější reporty**: zhodnocení týdne přehlednější, v sekci Trenér na proklik. [P2, frontend]
+13. **Garmin jako Strava**: klient dokončí aktivitu na Garminu, Strava ji převezme sama; FORMA to chce stejně. [= bod 5/10]
+14. **Analýza aplikace Strava** a výběr nejdůležitějších prvků (viz odpověď v chatu). [hotovo, shrnutí níže]
+
+### Garmin / Strava – zjištění
+- Strava synchronizaci s Garminem nedělá přes veřejné API: je to partnerské propojení účtů (Garmin Connect → Strava, klient jen povolí oprávnění "Activities").
+- Garmin Connect Developer Program je jen pro firmy, nutné schválení, nové žádosti jsou podle fór pozastavené (ověřit u Garminu).
+- Alternativa: napojit se na Stravu (veřejné OAuth API, klient se přihlásí jedním klikem, data chodí přes webhook). Klient má Garmin → Strava → FORMA.
