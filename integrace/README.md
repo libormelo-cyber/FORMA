@@ -63,3 +63,6 @@ Správce otevře mapu (Profil → Mapa míst). Je-li prázdná, ukáže se tlač
 
 ## Cache prohlížeče
 `.htaccess` drží .js a .css celý rok. Naše soubory proto mají v odkazech `?v=<vydání>` a service worker má pro každé vydání vlastní název mezipaměti, takže se po aktualizaci načtou vždy nové.
+
+## Marketingový web (0.42.0)
+Statické stránky v `/web/`: `index.html` (úvod), `funkce.html`, `pro-trenery.html`, `cenik.html` (ceny se živě načítají z `/api/packages`, ukázky v telefonech jsou označené jako ukázky). Beze změny jdou přesunout na vlastní doménu (odkazy na aplikaci jsou absolutní od `/`, při přesunu je nutné je změnit na `https://app.melovi.cz/...`). Stránky mají `?v=` pro obejití cache.
