@@ -32,7 +32,29 @@
 
   // ------------------------------------------------------------ spodní panel
   var sheet = $('sheet');
-  function setSheet(html, min) { sheet.innerHTML = '<div class="grab" id="grab"></div>' + html; sheet.classList.toggle('min', !!min); sheet.scrollTop = 0; $('grab').onclick = function () { sheet.classList.toggle('min'); }; }
+  function setSheet(html, min) { sheet.innerHTML = '<div class="gh" id="grab"><div class="grab"></div></div>' + html; sheet.classList.toggle('min', !!min); sheet.style.transform = ''; sheet.scrollTop = 0; $('grab').onclick = function () { sheet.classList.toggle('min'); }; }
+  // Panel jde stáhnout prstem dolů (zmenší se na proužek) a zase vytáhnout nahoru; tažení funguje za úchyt a za horní část panelu
+  (function () {
+    var y0 = null, dy = 0, base = 0, moved = false;
+    function minOffset() { return Math.max(0, sheet.offsetHeight - 64); }
+    sheet.addEventListener('touchstart', function (e) {
+      var t = e.touches[0], r = sheet.getBoundingClientRect();
+      if (t.clientY - r.top > 90 && !sheet.classList.contains('min')) { y0 = null; return; }   // dole v obsahu se jen posouvá
+      if (sheet.scrollTop > 0) { y0 = null; return; }
+      y0 = t.clientY; dy = 0; moved = false; base = sheet.classList.contains('min') ? minOffset() : 0; sheet.style.transition = 'none';
+    }, { passive: true });
+    sheet.addEventListener('touchmove', function (e) {
+      if (y0 === null) return; dy = e.touches[0].clientY - y0; if (Math.abs(dy) > 6) moved = true;
+      var off = Math.min(minOffset(), Math.max(0, base + dy)); sheet.style.transform = 'translateY(' + off + 'px)';
+      if (moved && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    sheet.addEventListener('touchend', function () {
+      if (y0 === null) return; sheet.style.transition = ''; var wasMin = sheet.classList.contains('min'); y0 = null;
+      sheet.style.transform = '';
+      if (!moved) return;
+      if (!wasMin && dy > 60) sheet.classList.add('min'); else if (wasMin && dy < -40) sheet.classList.remove('min');
+    });
+  })();
   function listItems(list) {
     return list.map(function (p, i) {
       return '<div class="item" data-i="' + i + '"><div class="dot" style="background:' + (COLORS[p.type] || '#666') + '">' + (ICON[p.type] || '•') + '</div><div><b>' + esc(p.name) + '</b><small>' + esc(p.type_label) + (p.city ? ' · ' + esc(p.city) : '') + (dist(p) ? ' · ' + dist(p) : '') + (p.rating ? ' · ★ ' + p.rating.toFixed(1).replace('.', ',') : '') + '</small></div></div>';
