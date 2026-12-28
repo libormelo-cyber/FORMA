@@ -18,11 +18,11 @@
     <div class="bar">
       <a class="round" href="/app" aria-label="Zpět do aplikace" id="back">←</a>
       <input class="search" id="q" type="search" placeholder="Hledat město nebo místo" autocomplete="off" />
+      <button class="round" id="locate" aria-label="Určit moji polohu" title="Určit moji polohu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c8421a" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+      </button>
     </div>
     <div class="chips2" id="chips"></div>
-  </div>
-  <div class="fabs" id="fabs" style="bottom:calc(env(safe-area-inset-bottom) + 150px)">
-    <button class="round" id="locate" aria-label="Moje poloha">◎</button>
   </div>
   <div class="toast2 hidden" id="msg" role="status"></div>
   <div class="sheet" id="sheet"></div>

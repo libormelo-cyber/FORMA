@@ -44,9 +44,11 @@
     current = null;
     var empty = cfg.total === 0;
     setSheet('<h2>Kde cvičit, běhat a plavat</h2><p class="sub">Posilovny, bazény, koupání v přírodě a místa pro běh a kolo v celé ČR.</p>' +
+      '<div class="acts"><button class="main" id="locbtn">📍 ' + (me ? 'Aktualizovat moji polohu' : 'Určit, kde teď jsem') + '</button></div>' +
       (empty ? importCard() : '<div class="quick"><button data-k="run"><b>🏃</b>Běh u mě</button><button data-k="bike"><b>🚴</b>Kolo u mě</button><button data-k="swim"><b>🏊</b>Plavání u mě</button><button data-k="gym"><b>🏋</b>Posilovny u mě</button></div>') +
       '<div class="acts"><button id="addplace">+ Přidat místo</button>' + (cfg.is_admin && !empty ? '<button id="reimport">Obnovit data</button>' : '') + '</div>');
     [].forEach.call(sheet.querySelectorAll('.quick button'), function (b) { b.onclick = function () { best(b.getAttribute('data-k')); }; });
+    $('locbtn').onclick = function () { locate(function () { query(); home(); }); };
     $('addplace').onclick = addForm;
     if ($('doimport')) $('doimport').onclick = doImport;
     if ($('reimport')) $('reimport').onclick = function () { if (confirm('Znovu stáhnout místa z OpenStreetMap? Trvá pár minut.')) doImport(); };
@@ -150,7 +152,7 @@
     navigator.geolocation.getCurrentPosition(function (pos) {
       me = { lat: pos.coords.latitude, lon: pos.coords.longitude }; say('');
       if (meMarker) meMarker.setLatLng([me.lat, me.lon]); else meMarker = L.circleMarker([me.lat, me.lon], { radius: 8, color: '#fff', weight: 3, fillColor: '#007aff', fillOpacity: 1, className: 'me' }).addTo(map);
-      map.setView([me.lat, me.lon], 13); if (cb) cb();
+      map.setView([me.lat, me.lon], 13); say('Poloha určena.'); if (cb) cb();
     }, function () { say('Bez povolení polohy to nejde. Povol ji v nastavení telefonu pro tuto aplikaci.', true); }, { timeout: 12000, maximumAge: 60000 });
   }
   function best(kind) {
