@@ -35,6 +35,22 @@ once('to:"/app/profil/mereni"}),', 'to:"/app/profil/mereni"}),' + rows, 'profil:
 if '"0.38.0-12160734"' not in s: sys.exit('Číslo verze se v balíku nenašlo')
 s = s.replace('"0.38.0-12160734"', f'"{version}"')
 
+# 2b) Správce a trenér: odkazy v jejich vlastním nastavení (jiná obrazovka než klientský Profil)
+once('return a?n.jsx(K,{to:a,className:"list-item",children:o}):n.jsx("button",{type:"button",className:"list-item",style:{width:"100%",textAlign:"left"},onClick:l,children:o})}',
+     'return a?(String(a).includes(".html")?n.jsx("a",{href:a,className:"list-item",children:o}):n.jsx(K,{to:a,className:"list-item",children:o})):n.jsx("button",{type:"button",className:"list-item",style:{width:"100%",textAlign:"left"},onClick:l,children:o})}', 'správce: řádek')
+once('to:"/admin/nastaveni?sekce=mapy"}),n.jsx(__Line,{icon:Un,title:"Upozornění správců"',
+     'to:"/admin/nastaveni?sekce=mapy"}),'
+     'n.jsx(__Line,{icon:Ai,title:"Strava a hodinky – nastavení",sub:"Klíče ze Stravy, zapnutí propojení pro všechny",to:"/propojeni.html?v=' + version + '"}),'
+     'n.jsx(__Line,{icon:Va,title:"Mapa míst – naplnit daty",sub:"Načtení posiloven, bazénů a míst z OpenStreetMap",to:"/mapa.html?v=' + version + '"}),'
+     'n.jsx(__Line,{icon:dx,title:"Kredity – zůstatky a objednávky",sub:"Dobít kredity, vyplatit trenéry",to:"/kredity.html?v=' + version + '"}),'
+     'n.jsx(__Line,{icon:Rf,title:"Co je nového",sub:"Novinky v aplikaci",onClick:()=>window.formaWhatsNew&&window.formaWhatsNew.show(!0)}),'
+     'n.jsx(__Line,{icon:Un,title:"Upozornění správců"', 'správce: nastavení')
+once('n.jsx(j,{icon:Rf,title:"Průvodce zónou trenéra",onClick:()=>{qu(e.team?"team":"external"),a("/trener")}}),',
+     'n.jsx(j,{icon:dx,title:"Kredity a objednávky",onClick:()=>{location.href="/kredity.html?v=' + version + '"}}),'
+     'n.jsx(j,{icon:Va,title:"Mapa míst",onClick:()=>{location.href="/mapa.html?v=' + version + '"}}),'
+     'n.jsx(j,{icon:Rf,title:"Co je nového",onClick:()=>window.formaWhatsNew&&window.formaWhatsNew.show(!0)}),'
+     'n.jsx(j,{icon:Rf,title:"Průvodce zónou trenéra",onClick:()=>{qu(e.team?"team":"external"),a("/trener")}}),', 'trenér: profil')
+
 # 3) Hodinky: Strava hned nahoře
 once('n.jsx("p",{className:"small muted",children:"Nahraj soubor GPX nebo TCX. Zapíše se čas i vzdálenost a spáruje se s plánem. Automatické propojení zatím není."}),',
      'n.jsx("a",{href:"/propojeni.html",className:"btn primary block",children:"Propojit Stravu a hodinky"}),'

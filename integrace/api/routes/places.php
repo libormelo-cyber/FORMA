@@ -138,7 +138,7 @@ $router->get('/places/best', function () {
 $router->get('/places/config', function () {
     $u = auth();
     places_tables();
-    return ['mapy_key' => (string) (CONFIG['mapy_api_key'] ?? ''), 'types' => PLACE_TYPES, 'water_quality' => WATER_QUALITY,
+    return ['mapy_key' => (string) (setting('mapy_api_key') ?: (CONFIG['mapy_api_key'] ?? '')), 'types' => PLACE_TYPES, 'water_quality' => WATER_QUALITY,
         'total' => (int) one("SELECT COUNT(*) n FROM places WHERE status = 'active'")['n'], 'is_admin' => is_admin($u)];
 });
 
