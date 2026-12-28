@@ -3,16 +3,55 @@
 // Propojení se Stravou: klient jednou povolí přístup, další aktivity (z Garminu, Apple Watch, Polaru, Corosu…,
 // co se do Stravy nahrají samy) se hned po dokončení objeví v tréninkách FORMY a spárují se s plánem.
 //
-// Soubor stačí nahrát do api/routes/ (načte se sám). Nastavení v api/config.php:
+// Soubor stačí nahrát do api/routes/ (načte se sám). Nastavení: nejjednodušeji správcem v aplikaci (Profil → Propojit hodinky a Stravu → Nastavení pro správce),
+// nebo ručně v api/config.php:
 //   'strava' => ['client_id' => '…', 'client_secret' => '…', 'verify_token' => '<libovolný dlouhý text>'],
 // Aplikaci založ na https://www.strava.com/settings/api, „Authorization Callback Domain“ = app.melovi.cz.
 // Webhook se zapne jednou: přihlášený správce zavolá POST /api/admin/integrations/strava/subscribe.
 
 const STRAVA_SCOPE = 'read,activity:read_all';
 
+// Nastavení Stravy: buď v api/config.php (má přednost), nebo uložené správcem v administraci (tabulka app_settings,
+// client_secret je šifrovaný klíčem ze souboru api/integ_key.php, který se vytvoří sám).
+function integ_local_key(): string {
+    $f = dirname(__DIR__) . '/integ_key.php';
+    if (!is_file($f)) { @file_put_contents($f, "<?php return '" . bin2hex(random_bytes(32)) . "';\n"); @chmod($f, 0600); }
+    $k = is_file($f) ? (require $f) : '';
+    return is_string($k) && strlen($k) >= 32 ? $k : hash('sha256', json_encode(CONFIG) . 'forma');
+}
+function app_settings_table(): void {
+    static $ok = false;
+    if ($ok) return;
+    q('CREATE TABLE IF NOT EXISTS app_settings (k VARCHAR(60) PRIMARY KEY, v TEXT NOT NULL) DEFAULT CHARSET=utf8mb4');
+    $ok = true;
+}
 function strava_cfg(): ?array {
     $c = CONFIG['strava'] ?? null;
-    return is_array($c) && !empty($c['client_id']) && !empty($c['client_secret']) && !empty($c['verify_token']) ? $c : null;
+    if (is_array($c) && !empty($c['client_id']) && !empty($c['client_secret']) && !empty($c['verify_token'])) return $c;
+    static $db = false;
+    if ($db === false) {
+        $db = null;
+        try {
+            app_settings_table();
+            $row = one("SELECT v FROM app_settings WHERE k = 'strava'");
+            $j = $row ? json_decode($row['v'], true) : null;
+            if (is_array($j) && !empty($j['client_id']) && !empty($j['secret_enc']) && !empty($j['verify_token'])) {
+                $raw = base64_decode($j['secret_enc'], true) ?: '';
+                $key = hash('sha256', integ_local_key() . '|strava-settings', true);
+                $sec = strlen($raw) > 28 ? openssl_decrypt(substr($raw, 28), 'aes-256-gcm', $key, OPENSSL_RAW_DATA, substr($raw, 0, 12), substr($raw, 12, 16)) : false;
+                if ($sec) $db = ['client_id' => $j['client_id'], 'client_secret' => $sec, 'verify_token' => $j['verify_token'], 'token_key' => integ_local_key()];
+            }
+        } catch (Throwable $e) { $db = null; }
+    }
+    return $db;
+}
+function strava_save_settings(string $id, string $secret, string $verify): void {
+    app_settings_table();
+    $iv = random_bytes(12); $tag = '';
+    $key = hash('sha256', integ_local_key() . '|strava-settings', true);
+    $enc = openssl_encrypt($secret, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag);
+    q("INSERT INTO app_settings (k, v) VALUES ('strava', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)",
+        [json_encode(['client_id' => $id, 'secret_enc' => base64_encode($iv . $tag . $enc), 'verify_token' => $verify])]);
 }
 
 function integ_tables(): void {
@@ -287,6 +326,52 @@ $router->post('/webhooks/strava', function () {
         if ($aspect === 'create' || $aspect === 'update') strava_fetch_and_import($acc, $obj);
     } catch (Throwable $ex) { error_log('FORMA strava webhook: ' . $ex->getMessage()); }
     exit;
+});
+
+// ---------------------------------------------------------------- správce: nastavení Stravy v aplikaci (bez editace config.php)
+function strava_subscribe(array $c): array {
+    [$code, $r] = strava_http('POST', 'https://www.strava.com/api/v3/push_subscriptions', ['client_id' => $c['client_id'], 'client_secret' => $c['client_secret'],
+        'callback_url' => app_url('/api/webhooks/strava'), 'verify_token' => $c['verify_token']]);
+    $exists = $code === 400 && stripos(json_encode($r), 'already exists') !== false;
+    return [($code >= 200 && $code < 300) || $exists, $code, $r];
+}
+function strava_admin_status(): array {
+    $c = strava_cfg(); $row = null;
+    try { app_settings_table(); $row = one("SELECT k FROM app_settings WHERE k = 'strava'"); } catch (Throwable $e) {}
+    $out = ['configured' => $c !== null, 'source' => !$c ? null : (is_array(CONFIG['strava'] ?? null) && !empty(CONFIG['strava']['client_id']) ? 'config' : 'admin'),
+        'client_id' => $c['client_id'] ?? null, 'callback_domain' => parse_url(app_url(), PHP_URL_HOST), 'website' => app_url(), 'webhook' => null, 'connected_users' => 0];
+    if ($c) {
+        integ_tables();
+        $out['connected_users'] = (int) one("SELECT COUNT(*) n FROM integration_accounts WHERE provider = 'strava'")['n'];
+        [$code, $r] = strava_http('GET', 'https://www.strava.com/api/v3/push_subscriptions?' . http_build_query(['client_id' => $c['client_id'], 'client_secret' => $c['client_secret']]));
+        $out['webhook'] = $code === 200 && is_array($r) ? count($r) > 0 : null;
+        if ($code === 401 || $code === 403) $out['error'] = 'Strava klíče nepřijala. Zkontroluj Client ID a Secret.';
+    }
+    return $out;
+}
+$router->get('/admin/integrations/strava/setup', function () { auth('admin'); return strava_admin_status(); });
+$router->put('/admin/integrations/strava/setup', function () {
+    auth('admin');
+    if (is_array(CONFIG['strava'] ?? null) && !empty(CONFIG['strava']['client_id'])) fail(409, 'Strava je nastavená v api/config.php, ta má přednost. Smaž tam řádek strava, pokud chceš nastavení spravovat tady.');
+    $id = trim((string) input('client_id', '')); $sec = trim((string) input('client_secret', ''));
+    if (!preg_match('/^\d{3,10}$/', $id)) fail(422, 'Client ID je číslo (třeba 123456), najdeš ho na strava.com/settings/api');
+    if (!preg_match('/^[0-9a-f]{30,64}$/i', $sec)) fail(422, 'Client Secret je dlouhý text z písmen a číslic, zkopíruj ho celý ze stránky Stravy');
+    $old = one("SELECT v FROM app_settings WHERE k = 'strava'");
+    $verify = $old ? (json_decode($old['v'], true)['verify_token'] ?? bin2hex(random_bytes(16))) : bin2hex(random_bytes(16));
+    strava_save_settings($id, $sec, $verify);
+    $c = ['client_id' => $id, 'client_secret' => $sec, 'verify_token' => $verify];
+    [$ok, $code, $r] = strava_subscribe($c);
+    if (!$ok) {
+        if (!$old) q("DELETE FROM app_settings WHERE k = 'strava'");
+        $m = $code === 400 || $code === 401 ? 'Strava klíče nepřijala. Zkontroluj Client ID a Secret (a že máš ve Stravě „Authorization Callback Domain“ = ' . parse_url(app_url(), PHP_URL_HOST) . ').' : 'Strava teď neodpověděla (' . $code . '), zkus to za chvíli.';
+        fail(422, $m);
+    }
+    return ['ok' => true] + strava_admin_status();
+});
+$router->delete('/admin/integrations/strava/setup', function () {
+    auth('admin');
+    q("DELETE FROM app_settings WHERE k = 'strava'");
+    return ['ok' => true];
 });
 
 // ---------------------------------------------------------------- správce: zapnutí odběru (jednou)

@@ -7,8 +7,8 @@
   var msg = $('msg');
 
   function say(text, bad) { msg.textContent = text || ''; msg.style.color = bad ? 'var(--danger,#ff6b4a)' : 'var(--accent,#c8ff2e)'; }
-  function api(method, path) {
-    return fetch('/api' + path, { method: method, headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' } })
+  function api(method, path, body) {
+    return fetch('/api' + path, { method: method, headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Něco se nepovedlo'); return j; }); });
   }
   function btn(label, cls, fn) {
@@ -25,7 +25,7 @@
   function render(data) {
     var s = data.providers.strava, tag = $('strava-tag'), info = $('strava-info'), act = $('strava-actions');
     act.innerHTML = '';
-    if (!s.available) { tag.textContent = 'zatím vypnuto'; info.textContent = 'Propojení se Stravou se právě připravuje.'; return; }
+    if (!s.available) { tag.textContent = 'zatím vypnuto'; info.textContent = isAdmin() ? 'Strava ještě není nastavená. Dole v kartě „Nastavení Stravy“ ji zapneš za pár minut.' : 'Propojení se Stravou se právě připravuje.'; return; }
     if (!s.connected) {
       tag.textContent = 'nepropojeno'; tag.className = 'tag';
       info.textContent = data.health_consent === 'granted'
@@ -58,7 +58,40 @@
     }));
   }
 
-  function load() { return api('GET', '/integrations').then(render).catch(function (e) { say(e.message, true); }); }
+
+  function isAdmin() { try { var m = JSON.parse(localStorage.getItem('forma_me') || 'null'); return !!(m && (m.is_admin || m.role === 'admin')); } catch (e) { return false; } }
+  function copyable() {
+    [].forEach.call(document.querySelectorAll('#admin-strava .copy'), function (el) {
+      var val = el.getAttribute('data-copy') || el.querySelector('b').textContent;
+      el.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(val) : Promise.reject()).then(function () { say('Zkopírováno: ' + val); }, function () { say(val); }); };
+    });
+  }
+  function adminLoad() {
+    var box = $('admin-strava'); if (!isAdmin()) return;
+    box.hidden = false;
+    api('GET', '/admin/integrations/strava/setup').then(function (a) {
+      $('adm-site').querySelector('b').textContent = a.website; $('adm-domain').querySelector('b').textContent = a.callback_domain; copyable();
+      var tag = $('adm-tag'), info = $('adm-info');
+      if (a.configured) {
+        tag.textContent = a.webhook === false ? 'bez automatiky' : 'zapnuto'; tag.className = 'tag ' + (a.webhook === false ? 'err' : 'ok');
+        info.textContent = 'Nastaveno (Client ID ' + a.client_id + '). Propojených uživatelů: ' + a.connected_users + '.' + (a.source === 'config' ? ' Klíče jsou v api/config.php.' : '') + (a.error ? ' ' + a.error : '');
+        $('adm-off').hidden = a.source === 'config';
+        if (a.source === 'config') { $('adm-save').disabled = true; }
+      } else { tag.textContent = 'nenastaveno'; tag.className = 'tag'; info.textContent = ''; }
+    }, function (e) { $('adm-info').textContent = e.message; });
+    $('adm-save').onclick = function () {
+      var b = this; b.disabled = true; say('Ověřuji u Stravy…');
+      api('PUT', '/admin/integrations/strava/setup', { client_id: $('adm-id').value, client_secret: $('adm-secret').value }).then(function () {
+        $('adm-secret').value = ''; say('Hotovo. Strava je zapnutá a stahování tréninků je automatické.'); b.disabled = false; adminLoad(); load();
+      }, function (e) { say(e.message, true); b.disabled = false; });
+    };
+    $('adm-off').onclick = function () {
+      if (!confirm('Smazat nastavení Stravy? Propojení uživatelů přestanou fungovat.')) return;
+      api('DELETE', '/admin/integrations/strava/setup').then(function () { say('Nastavení smazáno.'); adminLoad(); load(); });
+    };
+  }
+
+  function load() { return api('GET', '/integrations').then(render).catch(function (e) { if (isAdmin()) { $('strava-tag').textContent = 'účet správce'; $('strava-info').textContent = 'Propojení si zkoušíš jako klient. Nastavení pro správce je níže.'; } else say(e.message, true); }); }
 
   if (!token) { location.href = '/prihlaseni'; return; }
   var q = new URLSearchParams(location.search).get('strava');
@@ -71,5 +104,5 @@
     chyba: ['Propojení se nepovedlo, zkus to znovu.', true]
   };
   if (q && texts[q]) say(texts[q][0], texts[q][1]);
-  load();
+  load(); adminLoad();
 })();

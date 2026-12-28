@@ -25,6 +25,30 @@
   </section>
 
 
+  <section class="card" id="admin-strava" hidden>
+    <h2>Nastavení Stravy <span class="tag">jen pro správce</span> <span class="tag" id="adm-tag"></span></h2>
+    <p class="hint">Dělá se jednou, trvá pár minut. Pak se Strava u všech uživatelů zapne sama.</p>
+    <ol class="steps">
+      <li>Otevři <a href="https://www.strava.com/settings/api" target="_blank" rel="noopener"><b>strava.com/settings/api</b></a> a přihlas se účtem, který patří FORMĚ.</li>
+      <li>Vyplň formulář <b>Create &amp; Manage Your App</b> přesně takto (klepnutím zkopíruješ):
+        <div class="copy" data-copy="FORMA">Application Name: <b>FORMA</b></div>
+        <div class="copy" data-copy="Training">Category: <b>Training</b></div>
+        <div class="copy" id="adm-site">Website: <b></b></div>
+        <div class="copy" id="adm-domain">Authorization Callback Domain: <b></b></div>
+        Logo si můžeš nahrát libovolné. Potom klepni na <b>Create</b>.
+      </li>
+      <li>Strava ukáže <b>Client ID</b> (číslo) a <b>Client Secret</b> (dlouhý text, klepni na Show). Obojí vlož sem:</li>
+    </ol>
+    <label class="hint" for="adm-id">Client ID</label>
+    <input id="adm-id" inputmode="numeric" autocomplete="off" placeholder="např. 123456">
+    <label class="hint" for="adm-secret">Client Secret</label>
+    <input id="adm-secret" type="password" autocomplete="off" placeholder="dlouhý text ze Stravy">
+    <div class="row"><button class="primary" id="adm-save">Uložit a zapnout</button><button class="ghost" id="adm-off" hidden>Smazat nastavení</button></div>
+    <p class="hint" id="adm-info"></p>
+    <p class="hint">Po uložení se sama ověří klíče a zapne automatické stahování tréninků. Uživatelé pak v kartě Strava výše uvidí tlačítko „Propojit Stravu“.
+      Nová aplikace ve Stravě zpočátku zvládne jen jednoho sportovce (tebe). Pro další uživatele požádej Stravu o navýšení limitu (strava.com/settings/api → Request an increase).</p>
+  </section>
+
   <section class="card" id="navody">
     <h2>Návody: jak propojit hodinky a aplikace</h2>
     <p class="hint">Cesta je u všech stejná: <b>hodinky → jejich aplikace → Strava → FORMA</b>. Hodinky nastavíš jednou, pak už nic nedělat. Názvy v menu se můžou mírně lišit podle verze aplikace.</p>

@@ -13,6 +13,9 @@ Hotový backend + stránka „Propojení“. Otestováno lokálně proti kopii k
 
 Patche jdou použít příkazem `patch -p1 < patches/xxx.patch` v kořeni webu, nebo ručně (jsou to 2–7 řádků).
 
+## Strava bez editace config.php
+Správce otevře Profil → Propojit hodinky a Stravu → karta „Nastavení Stravy“, podle návodu založí aplikaci na strava.com/settings/api a vloží Client ID a Secret. Aplikace klíče ověří, uloží (secret šifrovaně, klíč v api/integ_key.php) a sama zapne webhook. Ruční `strava` v config.php má dál přednost.
+
 ## Zapojení přímo do aplikace (verze 0.39)
 `tools/patch_bundle.py` upraví zkompilovaný balík aplikace (bez zdrojů Reactu) a `tools/build_update.sh` ho spustí: v Profilu přibudou položky (Výsledky, Týdenní trénink, Propojit hodinky a Stravu, Mapa míst, Kredity, Co je nového), v části Měření a hodinky je nahoře tlačítko Propojit Stravu, v okně tréninku je „Zrušit trénink“ s důvody, zrušený trénink je v plánu přeškrtnutý. Vzhled je pouze světlý (theme.js, index.html, manifest). „Co je nového“ se ukáže jednou po každé aktualizaci (`forma-ext.js`). Když se aplikace změní tak, že některý úsek nejde najít, skript skončí chybou a nic nepřepíše.
 

@@ -60,3 +60,7 @@ details[open] > summary::after { content: '▴'; }
 input, select, textarea { font: inherit; background: var(--surface-2, #1a1e24); color: var(--text, #f5f7f8); border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: 12px; padding: 10px 12px; width: 100%; box-sizing: border-box; min-height: 44px; }
 label { display: block; font-size: 13px; color: var(--muted, #98a2ae); margin: 10px 0 4px; }
 #msg { min-height: 20px; margin: 10px 0; font-size: 14px; }
+[hidden] { display: none !important; }
+.copy { margin: 6px 0; padding: 9px 12px; border-radius: 12px; background: var(--surface-2, #efe9e0); border: 1px dashed var(--line, rgba(0,0,0,.2)); cursor: pointer; font-size: 14px; word-break: break-all; }
+.copy::after { content: " ⧉"; opacity: .5; }
+#admin-strava label { display: block; margin-top: 10px; }
