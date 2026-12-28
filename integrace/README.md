@@ -59,7 +59,7 @@ Správce otevře Profil → Propojit hodinky a Stravu → karta „Nastavení St
 - Apple Zdraví a Kalorické tabulky: na stránce jsou jako „připravujeme“.
 
 ## Mapa míst: naplnění daty
-Správce otevře mapu (Profil → Mapa míst). Je-li prázdná, ukáže se tlačítko „Načíst místa z OpenStreetMap“, které data stáhne v 13 krocích přímo z aplikace (nic nespouští přes příkazový řádek). Podklad mapy: Mapy.cz, je-li v config.php `mapy_api_key` a funguje, jinak OpenStreetMap.
+Správce otevře mapu (Profil → Mapa míst). Je-li prázdná, ukáže se tlačítko „Načíst místa z OpenStreetMap“, které data stáhne ve 30 krocích přímo z aplikace (nic nespouští přes příkazový řádek). Podklad mapy: Mapy.cz, je-li v config.php `mapy_api_key` a funguje, jinak OpenStreetMap.
 
 ## Cache prohlížeče
 `.htaccess` drží .js a .css celý rok. Naše soubory proto mají v odkazech `?v=<vydání>` a service worker má pro každé vydání vlastní název mezipaměti, takže se po aktualizaci načtou vždy nové.

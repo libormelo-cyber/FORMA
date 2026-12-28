@@ -83,7 +83,7 @@
     var st = $('impst'); if (!st) { setSheet('<h2>Načítám místa</h2><div id="impst"></div>'); st = $('impst'); }
     var b = $('doimport'); if (b) b.disabled = true;
     st.innerHTML = '<div class="prog"><div id="pb"></div></div><p class="sub" id="pt">Začínám…</p>';
-    var total = 13, step = 0;
+    var total = 30, step = 0;
     (function next() {
       $('pt').textContent = 'Načítám… (' + (step + 1) + ' z ' + total + ')';
       api('POST', '/admin/places/import', { step: step }).then(function (r) {

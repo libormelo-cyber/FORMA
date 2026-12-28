@@ -42,18 +42,35 @@ function places_tables(): void {
 // Jedna kategorie = jeden dotaz; "typ" jde do places.type, "skóre" určuje pořadí v „Nejlepší místa“
 const PLACE_OSM_CATS = [
     ['gym',         '[leisure=fitness_centre][name]', 0],
+    ['gym',         '[amenity=gym][name]', 0],
+    ['gym',         '[leisure=sports_centre][sport~"fitness|gym|bodybuilding|crossfit|weightlifting|powerlifting"][name]', 0],
+    ['gym',         '[shop=sports][sport~"fitness|gym"][name]', 0],
     ['studio',      '[leisure=sports_hall][name]', 0],
+    ['studio',      '[leisure=sports_centre][name]', 0],
+    ['studio',      '[leisure=dance][name]', 0],
+    ['studio',      '[sport~"martial_arts|boxing|judo|karate|taekwondo|climbing|pilates"][name]', 0],
     ['yoga',        '[sport=yoga][name]', 0],
+    ['yoga',        '[amenity=yoga][name]', 0],
     ['athletics',   '[leisure=track][sport~"athletics|running"]', 3],
-    ['athletics',   '[leisure=stadium][sport=athletics][name]', 3],
+    ['athletics',   '[leisure=stadium][name]', 3],
+    ['athletics',   '[leisure=pitch][sport=athletics]', 3],
     ['pool_indoor', '[leisure=swimming_pool][indoor=yes][name]', 0],
     ['pool_indoor', '[leisure=sports_centre][sport=swimming][name]', 0],
+    ['pool_indoor', '[leisure=swimming_pool][access!~"private|no"][name][!indoor]', 0],
     ['pool_outdoor','[leisure=swimming_pool][indoor!=yes][access!~"private|no"][name]', 0],
+    ['pool_outdoor','[leisure=water_park][name]', 1],
     ['swim_natural','[leisure=swimming_area][name]', 1],
     ['swim_natural','[leisure=bathing_place][name]', 1],
     ['swim_natural','[natural=beach][name]', 0],
+    ['swim_natural','[natural=water][swimming=yes][name]', 0],
     ['run_spot',    '[leisure=park][name][wikidata]', 4],
+    ['run_spot',    '[leisure=park][name][sport~"running|jogging"]', 3],
+    ['run_spot',    '[leisure=fitness_station]', 1],
+    ['run_spot',    '[highway=footway][name][sport=running]', 2],
     ['bike_spot',   '[route=bicycle][network~"ncn|rcn"][name]', 3],
+    ['bike_spot',   '[leisure=track][sport=cycling]', 2],
+    ['bike_spot',   '[leisure=bicycle_track]', 2],
+    ['bike_spot',   '[amenity=bicycle_rental][name]', 0],
 ];
 
 function osm_overpass(string $filter): array {
@@ -75,6 +92,10 @@ function osm_save(string $type, array $e, int $score): bool {
     $t = $e['tags'] ?? [];
     $lat = $e['lat'] ?? $e['center']['lat'] ?? null; $lon = $e['lon'] ?? $e['center']['lon'] ?? null;
     $name = trim((string) ($t['name'] ?? ''));
+    if ($name === '') {   // dráhy a venkovní stanoviště bývají v mapě bez jména: dá se jim obecný název
+        $name = ['track' => 'Atletická / běžecká dráha', 'pitch' => 'Atletické hřiště', 'fitness_station' => 'Venkovní posilovna', 'bicycle_track' => 'Cyklistická dráha'][$t['leisure'] ?? ''] ?? '';
+        if ($name !== '' && !empty($t['addr:city'])) $name .= ' – ' . $t['addr:city'];
+    }
     if ($lat === null || $lon === null || $name === '') return false;
     $addr = trim(($t['addr:street'] ?? '') . ' ' . ($t['addr:housenumber'] ?? $t['addr:conscriptionnumber'] ?? ''));
     $free = null;
@@ -83,7 +104,7 @@ function osm_save(string $type, array $e, int $score): bool {
     $sid = ($e['type'] ?? 'n')[0] . ($e['id'] ?? 0);
     q("INSERT INTO places (type, name, lat, lon, city, address, website, phone, opening, source, source_id, tags, free_entry, score)
        VALUES (?,?,?,?,?,?,?,?,?, 'osm', ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE type = VALUES(type), name = VALUES(name), lat = VALUES(lat), lon = VALUES(lon), city = COALESCE(VALUES(city), city), address = COALESCE(VALUES(address), address),
+       ON DUPLICATE KEY UPDATE name = VALUES(name), lat = VALUES(lat), lon = VALUES(lon), city = COALESCE(VALUES(city), city), address = COALESCE(VALUES(address), address),
          website = COALESCE(VALUES(website), website), phone = COALESCE(VALUES(phone), phone), opening = COALESCE(VALUES(opening), opening), tags = VALUES(tags),
          free_entry = COALESCE(free_entry, VALUES(free_entry)), score = GREATEST(score, VALUES(score))",
         [$type, mb_substr($name, 0, 160), round((float) $lat, 6), round((float) $lon, 6),
