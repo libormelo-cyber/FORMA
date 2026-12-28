@@ -166,9 +166,15 @@ $router->get('/trainer/overview', function () {
         $wk = $r['weeks'][11] ?? ['minutes' => 0, 'workouts' => 0]; $pw = $r['weeks'][10] ?? ['minutes' => 0];
         $adh = $r['plan']['total'] ? (int) round($r['plan']['done'] / $r['plan']['total'] * 100) : null;
         $status = $days === null ? 'new' : ($days >= 14 ? 'lost' : ($days >= 7 || ($adh !== null && $adh < 40) ? 'risk' : 'ok'));
+        $food = null;
+        if (function_exists('food_tables')) {
+            food_tables();
+            $f = one('SELECT COUNT(DISTINCT day) d, SUM(kcal) k FROM food_log WHERE user_id = ? AND day >= ?', [$uid, (new DateTimeImmutable('-6 days'))->format('Y-m-d')]);
+            if ((int) $f['d'] >= 3) $food = ['avg_kcal' => (int) round($f['k'] / $f['d']), 'target' => food_targets($uid, food_day(null))['kcal'] ?? null, 'days' => (int) $f['d']];
+        }
         $out[] = ['id' => $uid, 'name' => $c['name'], 'status' => $status, 'days_since' => $days, 'week_minutes' => (int) $wk['minutes'], 'prev_week_minutes' => (int) $pw['minutes'],
             'week_workouts' => (int) $wk['workouts'], 'plan_pct' => $adh, 'streak_weeks' => $r['streak_weeks'], 'month_minutes' => $r['this_month']['minutes'],
-            'month_change_pct' => $r['change_minutes_pct'], 'new_records' => count(array_filter($r['tips'], fn ($x) => strpos($x, 'Nový osobní rekord') === 0))];
+            'month_change_pct' => $r['change_minutes_pct'], 'food' => $food, 'new_records' => count(array_filter($r['tips'], fn ($x) => strpos($x, 'Nový osobní rekord') === 0))];
     }
     $rank = ['lost' => 0, 'risk' => 1, 'new' => 2, 'ok' => 3, 'private' => 4];
     usort($out, fn ($a, $b) => [$rank[$a['status']], $a['name']] <=> [$rank[$b['status']], $b['name']]);

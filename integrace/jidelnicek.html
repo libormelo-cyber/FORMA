@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f2ec" />
+  <title>Výživa – FORMA</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/integrace.css">
+</head>
+<body>
+<main>
+  <a class="back" href="/app">← Zpět do aplikace</a>
+  <h1>Výživa</h1>
+  <div class="daynav"><button id="prev" aria-label="Předchozí den">‹</button><b id="dayLabel"></b><button id="next" aria-label="Další den">›</button></div>
+  <section class="card" id="goalCard"><p class="lead">Načítám…</p></section>
+  <section class="card" id="mealsCard" hidden>
+    <h2>Co jsi dnes jedl(a)</h2>
+    <div id="meals"></div>
+    <div id="recent" class="chipsrow"></div>
+    <form id="add" class="addf">
+      <input id="fName" placeholder="Co jsi jedl(a)? (např. Ovesná kaše)" maxlength="80" required>
+      <div class="row3"><input id="fKcal" type="number" inputmode="numeric" min="1" max="5000" placeholder="kcal" required><input id="fP" type="number" inputmode="decimal" min="0" placeholder="bílkoviny g"><input id="fC" type="number" inputmode="decimal" min="0" placeholder="sacharidy g"><input id="fF" type="number" inputmode="decimal" min="0" placeholder="tuky g"></div>
+      <div class="row2"><select id="fMeal"><option value="snidane">Snídaně</option><option value="obed">Oběd</option><option value="vecere">Večeře</option><option value="svacina" selected>Svačina</option></select><button class="shareBtn" type="submit" style="margin:0">Přidat</button></div>
+      <p class="hint">Kalorie najdeš na obalu nebo v kalorických tabulkách. Bílkoviny, sacharidy a tuky jsou nepovinné.</p>
+    </form>
+  </section>
+  <section class="card" id="waterCard" hidden>
+    <h2>Pití</h2>
+    <p class="hint" id="waterTxt"></p>
+    <div class="ctl2"><button data-ml="-250">− 250 ml</button><button data-ml="250">+ 250 ml</button><button data-ml="500">+ 500 ml</button></div>
+  </section>
+  <section class="card" id="weekCard" hidden>
+    <h2>Posledních 7 dní</h2>
+    <div id="week" class="chart"></div>
+    <p class="hint">Plná čára je cíl na ten den. Vyšší je v dny s tréninkem.</p>
+  </section>
+</main>
+<script src="/jidelnicek.js"></script>
+</body>
+</html>

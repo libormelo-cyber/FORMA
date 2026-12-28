@@ -18,6 +18,7 @@
           'tento týden ' + c.week_minutes + ' min (minule ' + c.prev_week_minutes + ')',
           c.plan_pct === null ? '' : 'plán ' + c.plan_pct + ' %',
           c.streak_weeks > 1 ? c.streak_weeks + ' týdnů v řadě' : '',
+          c.food ? 'jí ø ' + c.food.avg_kcal + (c.food.target ? ' z ' + c.food.target : '') + ' kcal' : '',
           c.new_records ? '🏅 nový rekord' : ''
         ].filter(Boolean).join(' · ');
         return '<a class="cl" href="/trener/klienti/' + c.id + '"><b>' + esc(c.name) + '</b><span class="st ' + c.status + '">' + TXT[c.status] + '</span><small>' + esc(line) + '</small></a>';

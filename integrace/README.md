@@ -66,3 +66,7 @@ Správce otevře mapu (Profil → Mapa míst). Je-li prázdná, ukáže se tlač
 
 ## Marketingový web (0.42.0)
 Statické stránky v `/web/`: `index.html` (úvod), `funkce.html`, `pro-trenery.html`, `cenik.html` (ceny se živě načítají z `/api/packages`, ukázky v telefonech jsou označené jako ukázky). Beze změny jdou přesunout na vlastní doménu (odkazy na aplikaci jsou absolutní od `/`, při přesunu je nutné je změnit na `https://app.melovi.cz/...`). Stránky mají `?v=` pro obejití cache.
+
+## Výživa a šablony plánů (0.44.0)
+- **Výživa** (`/jidelnicek.html`, API `GET /api/nutrition`, `POST /api/nutrition/entries`, `PUT /api/nutrition/water`): denní cíl kcal z dotazníku (věk, výška, váha, pohlaví, cíl) + energie plánovaného tréninku daného dne (MET podle sportu a intenzity). Odhad je orientační (Mifflin–St Jeor, aktivita 1,3). Tabulky `food_log`, `food_water` se vytvoří samy. Trenér vidí průměr za 7 dní v přehledu klientů.
+- **Šablony plánů** (`/sablony.html`, API `/api/trainer/templates`, `POST /api/trainer/clients/{id}/apply-template`): uložení týdne klienta nebo startovací sady, vložení do konceptu týdne klienta s rozsahem 50–150 % a volitelným schválením. Tabulka `plan_templates` se vytvoří sama.

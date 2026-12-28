@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f2ec" />
+  <title>Šablony plánů – FORMA</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/integrace.css">
+</head>
+<body>
+<main>
+  <a class="back" href="/app">← Zpět do aplikace</a>
+  <h1>Šablony plánů</h1>
+  <p class="lead">Ulož si osvědčený týden a vlož ho klientovi na pár klepnutí. Klient ho uvidí až po schválení.</p>
+  <section class="card"><h2>Moje šablony</h2><div id="mine"><p class="hint">Načítám…</p></div></section>
+  <section class="card"><h2>Uložit týden klienta jako šablonu</h2>
+    <label class="lb">Klient<select id="sc"><option value="">Vyber klienta</option></select></label>
+    <div id="sw"></div>
+  </section>
+  <section class="card"><h2>Startovací sady</h2><p class="hint">Hotové týdny pro víc sportů. Přidej si je do svých a upravuj.</p><div id="starters"></div></section>
+</main>
+<div id="modal" class="modal" hidden><div id="mbody"></div></div>
+<script src="/sablony.js"></script>
+</body>
+</html>

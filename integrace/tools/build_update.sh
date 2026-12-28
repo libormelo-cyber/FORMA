@@ -13,8 +13,8 @@ for p in core.php privacy.php aktualizace.php zruseni-treninku htaccess-mapa; do
   (cd "$W" && patch -p1 --no-backup-if-mismatch -s < "$f")
 done
 # nové soubory
-cp "$HERE"/api/routes/{strava,results,places,credits}.php "$W/api/routes/"
-cp "$HERE"/{propojeni,vysledky,mapa,kredity,tyden,prehled}.html "$HERE"/{propojeni,vysledky,mapa,kredity,tyden,prehled,forma-ext}.js "$HERE/integrace.css" "$HERE/mapa.css" "$W/"
+cp "$HERE"/api/routes/{strava,results,places,credits,templates,food}.php "$W/api/routes/"
+cp "$HERE"/{propojeni,vysledky,mapa,kredity,tyden,prehled,jidelnicek,sablony}.html "$HERE"/{propojeni,vysledky,mapa,kredity,tyden,prehled,jidelnicek,sablony,forma-ext}.js "$HERE/integrace.css" "$HERE/mapa.css" "$W/"
 mkdir -p "$W/vendor" && cp -r "$HERE/vendor/leaflet" "$W/vendor/"
 # čistě světlý vzhled: motiv se nedá přepnout na tmavý
 python3 - "$W" <<'PY'
@@ -55,7 +55,7 @@ w = pathlib.Path(sys.argv[1]); ver = sys.argv[2]
 h = (w/'.htaccess').read_text(encoding='utf-8')
 old = '(index\\.html|sw\\.js|version\\.txt|\\.php)$'
 assert old in h, '.htaccess se změnil'
-h = h.replace(old, '(index\\.html|sw\\.js|version\\.txt|\\.php|(propojeni|vysledky|mapa|kredity|tyden|prehled|forma-ext|funkce|pro-trenery|cenik|web|planner)\\.(html|js|css)|integrace\\.css)$')
+h = h.replace(old, '(index\\.html|sw\\.js|version\\.txt|\\.php|(propojeni|vysledky|mapa|kredity|tyden|prehled|jidelnicek|sablony|forma-ext|funkce|pro-trenery|cenik|web|planner)\\.(html|js|css)|integrace\\.css)$')
 (w/'.htaccess').write_text(h, encoding='utf-8')
 f = w/'forma-ext.js'; t = f.read_text(encoding='utf-8')
 f.write_text(t.replace(".html'", ".html?v=" + ver + "'"), encoding='utf-8')
@@ -63,8 +63,8 @@ PY
 # .js a .css se v prohlížeči drží celý rok (.htaccess), proto mají naše soubory v odkazech číslo vydání, jinak by telefon vozil staré
 mkdir -p "$W/web" && cp "$HERE"/web/*.{html,css,js} "$W/web/"
 for f in "$W"/web/*.html; do sed -i -E "s#(src|href)=\"/web/(web|planner)\.(js|css)\"#\1=\"/web/\2.\3?v=$VER\"#g" "$f"; done
-for f in "$W"/{propojeni,vysledky,mapa,kredity,tyden,prehled,index}.html; do
-  sed -i -E "s#(src|href)=\"/(propojeni|vysledky|mapa|kredity|tyden|prehled|integrace|forma-ext|theme)\.(js|css)\"#\1=\"/\2.\3?v=$VER\"#g" "$f"
+for f in "$W"/{propojeni,vysledky,mapa,kredity,tyden,prehled,jidelnicek,sablony,index}.html; do
+  sed -i -E "s#(src|href)=\"/(propojeni|vysledky|mapa|kredity|tyden|prehled|jidelnicek|sablony|integrace|forma-ext|theme)\.(js|css)\"#\1=\"/\2.\3?v=$VER\"#g" "$f"
 done
 # kontrola syntaxe všech PHP
 find "$W" -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null
